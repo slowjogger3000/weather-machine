@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "bar_seconds": {
+    "day": [8, 20],
+    "twilight": [12, 30],
+    "night": [20, 45],
+    "deep_night": [30, 60]
+  }
+}

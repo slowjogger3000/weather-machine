@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "about": "Chord scores and chooser weights (docs/SPEC.md, Mood model). Scores are valence, tension, nostalgia, wonder, 0 to 1. Styles are classical, jazz, folk affinity, 0 to 1. Intervals are semitones above the chord root; a chord is used on every degree where all its notes are in the mode. Tune by ear.",
+
+  "weights": { "mood": 1.0, "voice_leading": 0.6, "style": 0.4, "recent": 0.2 },
+  "neutral": [0.5, 0.3, 0.3, 0.3],
+  "pick_from": 3,
+  "recent_minutes": 30,
+  "recent_note": "Every use of the same chord in the last recent_minutes adds to its penalty, newer uses more, up to 2 uses.",
+  "voice_leading_full": 24,
+  "bass_move": 3,
+  "min_shared_notes": 2,
+  "colour_note_bonus": 0.05,
+  "register": { "valence_per_octave_up": 0.1, "valence_per_octave_down": 0.15 },
+  "context": { "shared_note_stability": 0.03, "raised_note": 0.05, "lowered_note": 0.05 },
+  "wonder": { "threshold": 0.6, "minutes_between": 20, "move_wonder": 0.8, "prefer_l_from_major": 0.1 },
+  "folk": { "minor_third_cents": 16, "fourth_cents": 20, "vary_cents": 4, "upper_drone_from": 0.5 },
+  "transition": { "hint": 0.4, "pivot": 0.3, "touch_first": 0.15, "touch_step": 0.1, "touch_max": 0.5 },
+
+  "chords": [
+    { "name": "Major triad, open",   "intervals": [0, 4, 7],          "voicing": "spread",          "scores": [0.8, 0.1, 0.2, 0.2],   "styles": [1.0, 0.2, 0.7], "max_per_hour": 6 },
+    { "name": "Major add9",          "intervals": [0, 4, 7, 14],      "voicing": "weather_machine", "scores": [0.75, 0.2, 0.3, 0.3],  "styles": [0.6, 0.6, 0.6] },
+    { "name": "Major 7",             "intervals": [0, 4, 7, 11],      "voicing": "weather_machine", "scores": [0.6, 0.3, 0.6, 0.3],   "styles": [0.4, 1.0, 0.2] },
+    { "name": "Major 7, m2 on top",  "intervals": [0, 4, 7, 11],      "voicing": "root_on_top",     "scores": [0.5, 0.4, 0.85, 0.3],  "styles": [0.3, 0.9, 0.3] },
+    { "name": "Maj7#11",             "intervals": [0, 4, 7, 11, 18],  "voicing": "weather_machine", "scores": [0.6, 0.35, 0.4, 0.85], "styles": [0.4, 0.9, 0.2], "min_wonder": 0.6 },
+    { "name": "Minor 9",             "intervals": [0, 3, 7, 10, 14],  "voicing": "weather_machine", "scores": [0.4, 0.3, 0.6, 0.2],   "styles": [0.2, 1.0, 0.4] },
+    { "name": "Minor 7",             "intervals": [0, 3, 7, 10],      "voicing": "weather_machine", "scores": [0.35, 0.25, 0.6, 0.1], "styles": [0.3, 1.0, 0.4] },
+    { "name": "Minor triad, open",   "intervals": [0, 3, 7],          "voicing": "spread",          "scores": [0.25, 0.2, 0.5, 0.1],  "styles": [1.0, 0.2, 0.8] },
+    { "name": "Open fifth + 9",      "intervals": [0, 7, 14],         "voicing": "weather_machine", "scores": [0.5, 0.15, 0.3, 0.3],  "styles": [0.4, 0.3, 1.0] },
+    { "name": "Quartal stack",       "intervals": [0, 5, 10, 15],     "voicing": "weather_machine", "scores": [0.5, 0.3, 0.2, 0.5],   "styles": [0.2, 1.0, 0.5] },
+    { "name": "7sus4",               "intervals": [0, 5, 7, 10],      "voicing": "weather_machine", "scores": [0.5, 0.5, 0.3, 0.3],   "styles": [0.5, 0.8, 0.6] },
+    { "name": "Dominant 7",          "intervals": [0, 4, 7, 10],      "voicing": "weather_machine", "scores": [0.5, 0.75, 0.2, 0.2],  "styles": [0.6, 0.7, 0.2], "min_tension": 0.5 },
+    { "name": "Diminished",          "intervals": [0, 3, 6],          "voicing": "weather_machine", "scores": [0.15, 0.8, 0.1, 0.3],  "styles": [0.8, 0.4, 0.1], "min_tension": 0.6, "max_per_hour": 1 },
+    { "name": "Augmented",           "intervals": [0, 4, 8],          "voicing": "weather_machine", "scores": [0.15, 0.8, 0.1, 0.3],  "styles": [0.8, 0.4, 0.1], "min_tension": 0.6, "max_per_hour": 1 }
+  ]
+}

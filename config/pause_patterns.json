@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "about": "The phrase grid and pauses (docs/SPEC.md: Progressions and durations, Pauses and silence). Fractions 0 to 1, times in seconds or minutes as named. Tune by ear.",
+
+  "pattern_bars": [6, 16],
+  "pause_share": [0.2, 0.7],
+  "hold_chance": 0.25,
+  "skip_chance": 0.15,
+  "sequence_instability": [0.25, 0.5, 0.75],
+  "sequence_renew_loops": 3,
+
+  "repeats": [4, 20],
+  "erode_every": 5,
+  "erode_max_share": 0.8,
+  "renew_keep_share": 0.5,
+  "mood_change": 0.15,
+  "sudden_change": 0.4,
+
+  "breath": [0.2, 0.4],
+  "bar_spread": 0.2,
+
+  "long_pause_bars": [8, 16],
+  "long_pause_minutes_between": 120,
+  "long_pause_chance": 0.15,
+  "reentry_attack_seconds": 20,
+
+  "accelerando_min_group": 1,
+  "ritardando_max_group": 8,
+  "drift_chord_bars": [2, 4]
+}

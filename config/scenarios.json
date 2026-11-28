@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "about": "Simulator presets, in the order of the Scenario list on the Weather tab. Each has a date (UTC), a length in hours and points at hours from midnight; between points every input moves in a straight line. Inputs not set keep their defaults. The sun, the moon and the day of year are computed from the date unless a point sets them; the forecast (cloud in 2 h) is read ahead in the scenario. grey_days_before starts the count of grey days, so the first clear sky can be wonder. Made-up weather, shaped after typical Bergen days.",
+  "scenarios": [
+    {
+      "name": "Calm day", "date": "2026-09-24", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": 8, "dew_point": 6, "humidity": 88, "pressure": 1022, "pressure_trend": 0.3, "cloud_low": 10, "cloud_mid": 5, "cloud_high": 20, "fog": 5, "wind": 1.5, "gust": 2.5, "wind_dir": 120, "lux": 0, "wave_height": 0.6, "swell_period": 10, "tide": 0.4, "traffic": 0.05, "kp": 2 },
+        { "at": 5, "temperature": 6, "dew_point": 5.5, "humidity": 96, "fog": 45, "wind": 1, "gust": 1.5, "traffic": 0.1 },
+        { "at": 7.5, "temperature": 7, "fog": 50, "lux": 3000, "traffic": 0.85, "tide": -0.4 },
+        { "at": 10, "temperature": 11, "dew_point": 6, "humidity": 75, "fog": 0, "cloud_low": 20, "wind": 3, "gust": 4.5, "wind_dir": 200, "lux": 40000, "traffic": 0.5, "uv": 2 },
+        { "at": 13, "temperature": 14, "dew_point": 6, "humidity": 62, "cloud_low": 30, "cloud_high": 30, "wind": 4.5, "gust": 6.5, "wind_dir": 260, "lux": 50000, "tide": 0.5, "uv": 3 },
+        { "at": 16, "temperature": 13, "cloud_low": 15, "wind": 4, "gust": 6, "lux": 25000, "traffic": 0.9, "uv": 1 },
+        { "at": 19, "temperature": 10, "humidity": 80, "cloud_low": 5, "cloud_high": 25, "wind": 2, "gust": 3, "lux": 200, "traffic": 0.4, "tide": -0.3, "uv": 0 },
+        { "at": 24, "temperature": 8, "dew_point": 6, "humidity": 88, "cloud_low": 10, "cloud_high": 20, "fog": 5, "wind": 1.5, "gust": 2.5, "wind_dir": 120, "lux": 0, "traffic": 0.05, "tide": 0.4 }
+      ]
+    },
+    {
+      "name": "Sudden front", "date": "2026-10-20", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": 9, "dew_point": 6, "humidity": 82, "pressure": 1016, "pressure_trend": 0, "cloud_low": 20, "cloud_mid": 20, "cloud_high": 30, "wind": 3, "gust": 5, "wind_dir": 150, "lux": 0, "wave_height": 1, "traffic": 0.05 },
+        { "at": 8, "temperature": 10, "pressure": 1015, "pressure_trend": -1, "cloud_high": 70, "lux": 15000, "traffic": 0.8 },
+        { "at": 11, "temperature": 12, "pressure": 1011, "pressure_trend": -4, "cloud_low": 40, "cloud_mid": 60, "cloud_high": 90, "wind": 7, "gust": 11, "wind_dir": 180, "lux": 12000, "traffic": 0.5 },
+        { "at": 13, "pressure": 1005, "pressure_trend": -6, "cloud_low": 70, "cloud_mid": 80, "precip": 0.5, "rain_rate": 0.5, "wind": 10, "gust": 17, "lux": 6000, "thunder": 0.2 },
+        { "at": 14, "temperature": 9, "humidity": 97, "dew_point": 8.5, "pressure": 1002, "pressure_trend": -5, "cloud_low": 100, "cloud_mid": 100, "cloud_high": 100, "precip": 5, "rain_rate": 7, "wind": 13, "gust": 22, "wind_dir": 220, "lux": 2500, "thunder": 0.4, "wave_height": 3 },
+        { "at": 17, "pressure": 1003, "pressure_trend": 1, "precip": 3, "rain_rate": 2, "wind": 11, "gust": 18, "wind_dir": 260, "lux": 800, "thunder": 0.2, "traffic": 0.8 },
+        { "at": 19.5, "temperature": 7, "humidity": 85, "dew_point": 4, "pressure": 1007, "pressure_trend": 4, "cloud_low": 40, "cloud_mid": 30, "cloud_high": 20, "precip": 0.3, "rain_rate": 0, "wind": 8, "gust": 14, "wind_dir": 290, "lux": 0, "thunder": 0 },
+        { "at": 24, "temperature": 6, "dew_point": 3, "pressure": 1013, "pressure_trend": 2, "cloud_low": 20, "cloud_mid": 10, "cloud_high": 20, "precip": 0, "wind": 4, "gust": 7, "wind_dir": 300, "wave_height": 1.5, "traffic": 0.05 }
+      ]
+    },
+    {
+      "name": "Slow clearing", "date": "2026-03-18", "hours": 24, "loop": true, "grey_days_before": 3,
+      "points": [
+        { "at": 0, "temperature": 4, "dew_point": 3, "humidity": 94, "pressure": 1006, "pressure_trend": 1, "cloud_low": 100, "cloud_mid": 90, "cloud_high": 60, "precip": 0.6, "rain_rate": 0.4, "wind": 4, "gust": 6, "wind_dir": 250, "lux": 0, "traffic": 0.05 },
+        { "at": 7, "temperature": 4, "cloud_low": 100, "precip": 0.4, "rain_rate": 0.3, "lux": 2000, "traffic": 0.8 },
+        { "at": 10, "temperature": 5, "humidity": 88, "pressure": 1010, "pressure_trend": 2.5, "cloud_low": 90, "cloud_mid": 70, "precip": 0, "rain_rate": 0, "wind": 3, "gust": 4.5, "lux": 6000 },
+        { "at": 13, "temperature": 7, "humidity": 75, "pressure": 1014, "pressure_trend": 3, "cloud_low": 55, "cloud_mid": 40, "cloud_high": 30, "lux": 18000, "wind_dir": 320 },
+        { "at": 15, "temperature": 8, "humidity": 65, "dew_point": 1, "pressure": 1017, "cloud_low": 15, "cloud_mid": 10, "cloud_high": 15, "lux": 30000, "wind": 2, "gust": 3, "traffic": 0.8 },
+        { "at": 18.5, "temperature": 5, "cloud_low": 5, "cloud_mid": 5, "cloud_high": 10, "lux": 400, "pressure_trend": 1 },
+        { "at": 24, "temperature": 0, "dew_point": -1.5, "humidity": 90, "pressure": 1022, "pressure_trend": 0.5, "cloud_low": 5, "cloud_mid": 0, "cloud_high": 5, "wind": 1, "gust": 1.5, "lux": 0, "traffic": 0.05 }
+      ]
+    },
+    {
+      "name": "Fog morning", "date": "2026-11-05", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": 3, "dew_point": 1, "humidity": 90, "pressure": 1028, "pressure_trend": 0, "cloud_low": 10, "cloud_mid": 0, "cloud_high": 10, "fog": 5, "wind": 0.8, "gust": 1.2, "wind_dir": 90, "lux": 0, "traffic": 0.05, "air_quality": 2 },
+        { "at": 4, "temperature": 1.5, "dew_point": 1.2, "humidity": 99, "fog": 85, "cloud_low": 90 },
+        { "at": 8, "temperature": 2, "fog": 95, "cloud_low": 100, "lux": 1500, "traffic": 0.85, "air_quality": 3 },
+        { "at": 11, "temperature": 4, "fog": 60, "cloud_low": 70, "lux": 6000, "traffic": 0.4 },
+        { "at": 13, "temperature": 6, "dew_point": 2, "humidity": 80, "fog": 10, "cloud_low": 20, "cloud_high": 40, "lux": 14000, "wind": 2, "gust": 3, "air_quality": 2 },
+        { "at": 16, "temperature": 5, "fog": 5, "cloud_low": 10, "cloud_high": 30, "lux": 800, "traffic": 0.9 },
+        { "at": 24, "temperature": 3, "dew_point": 1, "humidity": 90, "fog": 5, "cloud_low": 10, "cloud_high": 10, "wind": 0.8, "gust": 1.2, "lux": 0, "traffic": 0.05 }
+      ]
+    },
+    {
+      "name": "Aurora night", "date": "2027-01-12", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": -4, "dew_point": -7, "humidity": 78, "pressure": 1030, "pressure_trend": 0, "cloud_low": 5, "cloud_mid": 0, "cloud_high": 5, "wind": 1, "gust": 1.5, "wind_dir": 60, "lux": 0, "kp": 5.5, "traffic": 0.05 },
+        { "at": 3, "kp": 4 },
+        { "at": 6, "kp": 3, "temperature": -6 },
+        { "at": 12, "temperature": -2, "cloud_high": 20, "lux": 6000, "kp": 3, "traffic": 0.6 },
+        { "at": 16, "temperature": -4, "cloud_high": 5, "lux": 0, "kp": 3.5, "traffic": 0.9 },
+        { "at": 19, "kp": 5.5 },
+        { "at": 21, "temperature": -6, "kp": 6.5, "traffic": 0.2 },
+        { "at": 24, "temperature": -4, "kp": 5.5, "traffic": 0.05 }
+      ]
+    },
+    {
+      "name": "Autumn storm", "date": "2026-11-12", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": 9, "dew_point": 7.5, "humidity": 92, "pressure": 992, "pressure_trend": -5, "cloud_low": 100, "cloud_mid": 100, "cloud_high": 90, "precip": 3, "rain_rate": 3, "wind": 14, "gust": 22, "wind_dir": 210, "lux": 0, "wave_height": 4, "traffic": 0.05, "thunder": 0.2 },
+        { "at": 4, "pressure": 980, "pressure_trend": -8, "precip": 6, "rain_rate": 8, "wind": 20, "gust": 32, "wind_dir": 230, "wave_height": 6, "thunder": 0.5 },
+        { "at": 8, "pressure": 976, "pressure_trend": -3, "precip": 7, "rain_rate": 9, "wind": 23, "gust": 35, "lux": 900, "traffic": 0.5, "thunder": 0.4 },
+        { "at": 12, "temperature": 7, "pressure": 979, "pressure_trend": 3, "precip": 4, "rain_rate": 3, "wind": 18, "gust": 28, "wind_dir": 270, "lux": 2500, "wave_height": 7, "thunder": 0.2 },
+        { "at": 16, "pressure": 986, "pressure_trend": 6, "cloud_low": 80, "precip": 2, "rain_rate": 1, "wind": 14, "gust": 24, "wind_dir": 290, "lux": 200, "traffic": 0.7, "thunder": 0.1 },
+        { "at": 24, "temperature": 5, "dew_point": 2, "humidity": 82, "pressure": 998, "pressure_trend": 4, "cloud_low": 60, "cloud_mid": 50, "cloud_high": 40, "precip": 0.5, "rain_rate": 0.3, "wind": 9, "gust": 16, "wind_dir": 300, "lux": 0, "wave_height": 4, "traffic": 0.05, "thunder": 0 }
+      ]
+    },
+    {
+      "name": "Midsummer", "date": "2026-06-21", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": 13, "dew_point": 10, "humidity": 82, "pressure": 1021, "pressure_trend": 0, "cloud_low": 10, "cloud_mid": 10, "cloud_high": 30, "wind": 1.5, "gust": 2.5, "wind_dir": 330, "lux": 300, "wave_height": 0.5, "swell_period": 8, "sea_temp": 14, "traffic": 0.05, "uv": 0 },
+        { "at": 6, "temperature": 14, "lux": 25000, "traffic": 0.3, "uv": 2 },
+        { "at": 12, "temperature": 21, "dew_point": 11, "humidity": 55, "cloud_low": 25, "cloud_high": 20, "wind": 4, "gust": 6, "wind_dir": 300, "lux": 90000, "traffic": 0.6, "uv": 6 },
+        { "at": 18, "temperature": 19, "cloud_low": 15, "wind": 3, "gust": 5, "lux": 35000, "traffic": 0.7, "uv": 2 },
+        { "at": 22, "temperature": 15, "humidity": 75, "cloud_low": 5, "wind": 1.5, "gust": 2.5, "lux": 1500, "traffic": 0.3, "uv": 0 },
+        { "at": 24, "temperature": 13, "dew_point": 10, "humidity": 82, "cloud_low": 10, "cloud_high": 30, "wind": 1.5, "gust": 2.5, "wind_dir": 330, "lux": 300, "traffic": 0.05 }
+      ]
+    },
+    {
+      "name": "Midwinter day", "date": "2026-12-21", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": -3, "dew_point": -6, "humidity": 80, "pressure": 1028, "pressure_trend": 0.2, "cloud_low": 5, "cloud_mid": 5, "cloud_high": 15, "wind": 1, "gust": 2, "wind_dir": 90, "lux": 0, "wave_height": 0.4, "sea_temp": 7.5, "traffic": 0.05, "kp": 3 },
+        { "at": 8, "temperature": -4, "lux": 0, "traffic": 0.6 },
+        { "at": 11.6, "temperature": -1, "humidity": 70, "cloud_high": 25, "wind": 2, "gust": 3, "lux": 10000, "traffic": 0.5 },
+        { "at": 14.5, "temperature": -2, "cloud_high": 15, "lux": 200, "traffic": 0.8 },
+        { "at": 24, "temperature": -3, "dew_point": -6, "humidity": 80, "cloud_low": 5, "cloud_mid": 5, "cloud_high": 15, "wind": 1, "gust": 2, "lux": 0, "traffic": 0.05 }
+      ]
+    },
+    {
+      "name": "Equinox day", "date": "2026-09-23", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": 9, "dew_point": 7, "humidity": 85, "pressure": 1020, "pressure_trend": 0, "cloud_low": 10, "cloud_mid": 5, "cloud_high": 20, "wind": 2, "gust": 3, "wind_dir": 150, "lux": 0, "wave_height": 0.6, "sea_temp": 13.5, "traffic": 0.05, "kp": 2 },
+        { "at": 5.3, "lux": 0, "traffic": 0.2 },
+        { "at": 11.7, "temperature": 14, "dew_point": 7, "humidity": 65, "cloud_low": 15, "cloud_high": 25, "wind": 3.5, "gust": 5, "wind_dir": 220, "lux": 55000, "traffic": 0.5, "uv": 3 },
+        { "at": 17.6, "temperature": 12, "lux": 300, "traffic": 0.8, "uv": 0 },
+        { "at": 24, "temperature": 9, "dew_point": 7, "humidity": 85, "cloud_low": 10, "cloud_mid": 5, "cloud_high": 20, "wind": 2, "gust": 3, "wind_dir": 150, "lux": 0, "traffic": 0.05 }
+      ]
+    },
+    {
+      "name": "Midsummer day", "date": "2027-06-21", "hours": 24, "loop": true,
+      "points": [
+        { "at": 0, "temperature": 12, "dew_point": 9, "humidity": 82, "pressure": 1024, "pressure_trend": 0, "cloud_low": 5, "cloud_mid": 5, "cloud_high": 15, "wind": 1, "gust": 2, "wind_dir": 330, "lux": 200, "wave_height": 0.4, "sea_temp": 13, "traffic": 0.05, "uv": 0 },
+        { "at": 2.7, "lux": 2000, "traffic": 0.05 },
+        { "at": 11.7, "temperature": 21, "dew_point": 10, "humidity": 55, "cloud_low": 10, "cloud_high": 20, "wind": 3.5, "gust": 5, "wind_dir": 300, "lux": 90000, "traffic": 0.6, "uv": 6 },
+        { "at": 21, "temperature": 16, "lux": 1500, "traffic": 0.4, "uv": 0 },
+        { "at": 24, "temperature": 12, "dew_point": 9, "humidity": 82, "cloud_low": 5, "cloud_mid": 5, "cloud_high": 15, "wind": 1, "gust": 2, "lux": 200, "traffic": 0.05 }
+      ]
+    }
+  ]
+}

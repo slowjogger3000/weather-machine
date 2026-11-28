@@ -1,0 +1,22 @@
+# The web player's fallback (Phase 7): while the Weather Machine on the Mac is quiet, MET's forecast
+# goes into state.json on the "state" branch every 30 minutes. Copied here by web/deploy.sh.
+name: fallback
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: state
+jobs:
+  fallback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: sync
+      - run: node sync/fallback.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MET_CONTACT: ${{ secrets.MET_CONTACT }}
