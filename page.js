@@ -84,43 +84,48 @@
     list($('source-facts'), v.sourceFacts, fact);
   }
 
-  // The strip: what it says, and the fade between one saying and the next.
-  var swaps = document.querySelectorAll('.swap'), shownKey = null, pending = null, swapTimer = 0;
-  function writeStrip(s) {
-    show($('intro'), !s.now);
-    show($('now'), s.now);
-    text($('intro-line'), s.introLine);
-    text($('light'), s.light);
-    text($('moment'), s.moment);
-    show($('moment'), !!s.moment);
-    text($('chord'), s.chord);
-    $('chord').classList.toggle('resting', s.resting);
-    text($('chord-sub'), s.chordSub);
-    show($('shaping-group'), s.ready);
-    text($('bar'), s.bar);
-    text($('weather'), s.weather);
-    text($('shaping'), s.shaping);
-    fit();
+  // The strip. Each line changes on its own (Eirik, 2026-11-29: the whole strip fading at every bar was janky):
+  // a line whose meaning changes (a new chord, other weather) fades out, changes and fades in by itself;
+  // a line that only counts on (bar 5 of 8, the next chord in 3 bars, the sun's degrees) changes in place.
+  var FADE_OUT = 450;
+  function lead(v) { v = v.replace(', held', ''); var at = v.indexOf(' · '); return at < 0 ? v : v.slice(0, at); }   // a hold is the same chord
+  function swapText(node, value, counts) {
+    value = value == null ? '' : String(value);
+    if (!node) return;
+    var showing = node.wmTarget !== undefined ? node.wmTarget : node.textContent;
+    if (showing === value) return;
+    node.wmTarget = value;
+    if (document.hidden || !showing || !value || (counts && lead(showing) === lead(value))) {
+      clearTimeout(node.wmTimer); node.wmTimer = 0;
+      node.classList.remove('fading');
+      text(node, value);
+      return;
+    }
+    if (node.wmTimer) return;   // already on its way out: it comes back with the newest text
+    node.classList.add('fading');
+    node.wmTimer = setTimeout(function () {
+      node.wmTimer = 0;
+      text(node, node.wmTarget);
+      node.classList.remove('fading');
+    }, FADE_OUT);
   }
+  var shownNow = null;
   function renderStrip(v) {
     var now = state.playing && v.ready;
-    var s = {
-      now: now, ready: v.ready, resting: !!v.resting,
-      introLine: state.playing ? state.status : (state.status || 'Press Start to listen.'),
-      light: v.lightLine, moment: v.momentLine, chord: v.chordName,
-      chordSub: v.resting ? v.chordLine : [v.chordLine, v.chordCamelot, 'key ' + v.keyLine + (v.keyCamelot ? ' ' + v.keyCamelot : '')].filter(Boolean).join(' · '),
-      bar: v.patternLabel, weather: v.weatherLine, shaping: v.shaping && v.shaping[0] ? v.shaping[0].text : ''
-    };
-    var key = JSON.stringify(s);
-    if (key === shownKey || (pending && key === pending.key)) return;
-    if (shownKey === null || document.hidden) { shownKey = key; writeStrip(s); return; }
-    pending = { key: key, s: s };
-    if (swapTimer) return;
-    for (var i = 0; i < swaps.length; ++i) swaps[i].classList.add('fading');
-    swapTimer = setTimeout(function () {
-      swapTimer = 0; shownKey = pending.key; writeStrip(pending.s); pending = null;
-      for (var j = 0; j < swaps.length; ++j) swaps[j].classList.remove('fading');
-    }, 800);
+    show($('intro'), !now);
+    show($('now'), now);
+    text($('intro-line'), state.playing ? state.status : (state.status || 'Press Start to listen.'));
+    show($('shaping-group'), v.ready);
+    swapText($('light'), v.lightLine, true);
+    text($('moment'), v.momentLine);
+    show($('moment'), !!v.momentLine);
+    swapText($('chord'), v.chordName);
+    $('chord').classList.toggle('resting', !!v.resting);
+    swapText($('chord-sub'), v.resting ? v.chordLine : [v.chordLine, v.chordCamelot, 'key ' + v.keyLine + (v.keyCamelot ? ' ' + v.keyCamelot : '')].filter(Boolean).join(' · '), true);
+    swapText($('bar'), v.patternLabel, true);
+    swapText($('weather'), v.weatherLine);
+    swapText($('shaping'), v.shaping && v.shaping[0] ? v.shaping[0].text : '');
+    if (shownNow !== now) { shownNow = now; fit(); }   // the layout moves only when the strip's content does
   }
 
   function render() {

@@ -60,8 +60,12 @@ h1 { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: u
 }
 .group { flex: 1 1 280px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line); }
 .lines { display: flex; flex-direction: column; gap: 3px; }
-.swap { transition: opacity 800ms ease; }
-.swap.fading { opacity: 0; }
+/* Each line fades on its own when what it says changes: out quickly, back in slowly. */
+.lines > p { transition: opacity 700ms ease; }
+.lines > p.fading { opacity: 0; transition-duration: 450ms; }
+/* Lines keep their height, so a longer text never shifts the strip (or the picture with it). */
+#wm-chord-sub, #wm-shaping, #wm-weather { min-height: 3em; }
+@media (min-width: 900px) { #wm-chord-sub, #wm-shaping, #wm-weather { min-height: 1.5em; } }
 .lead { font-size: 17px; font-weight: 300; line-height: 1.4; text-wrap: balance; }
 .chord { font-size: clamp(30px, 3.2vw, 44px); font-weight: 300; line-height: 1.15; letter-spacing: -0.01em; transition: color 800ms ease; }
 .chord.resting { color: var(--soft); }
@@ -163,5 +167,5 @@ body.night-show .night-bar { opacity: 1; pointer-events: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .top, .strip, .swap, .chord, .panel, body.idle .top, body.idle .strip { transition-duration: 1ms; }
+  .top, .strip, .lines > p, .chord, .panel, body.idle .top, body.idle .strip { transition-duration: 1ms; }
 }

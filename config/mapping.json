@@ -18,7 +18,7 @@
     "look_ahead": true
   },
   "seasons": { "spring_from": 60, "summer_from": 152, "autumn_from": 244, "winter_from": 305 },
-  "light": { "day_above": 10, "night_below": -6, "deep_below": -18, "margin": 0.5 },
+  "light": { "day_above": 10, "day_below_peak": 3, "day_min": 3, "night_below": -6, "deep_below": -18, "margin": 0.5 },
   "drama": { "about": "Drama on sun elevation: full within full_within degrees of the horizon, easing to 0 at day_at above and night_at below. Low cloud halves it at most.", "full_within": 2, "day_at": 10, "night_at": 12 },
 
   "sky": {

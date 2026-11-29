@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "about": "The wake sequence (docs/IOS_PLAN.md). While wk_on is on, wk_level (0 to 2) moves these parameters on top of the weather or the panel. Stages: Dawn 0 to 0.3 (alarm - 30 min), Rising 0.3 to 0.7 (alarm - 15 min), Morning 0.7 to 1 (alarm to alarm + 5 min), Insist 1 to 2 (steps after that). Each setting: id (an engine parameter), add (an amount in the parameter's unit) or toward (a value to move to), and a curve [[level, weight 0..1], ...] (straight lines, flat outside). A parameter listed twice moves twice, in file order. The result stays inside the parameter's range. The call: a short motif of chord tones on the flourish voices, from from_level on, every every_seconds (by level), at the start of the next chord bar; notes are [tone, steps, velocity], tone counts the chord's notes upward from the first at or above low (MIDI).",
+  "settings": [
+    { "id": "mix_master",     "toward": -6,   "curve": [[0, 0], [0.3, 0.35], [0.7, 0.75], [1, 1]] },
+    { "id": "mix_master",     "toward": 0,    "curve": [[1, 0], [2, 1]] },
+
+    { "id": "ph_long",        "toward": 0,    "curve": [[0, 0], [0.02, 1]] },
+    { "id": "ph_pause",       "toward": 0.1,  "curve": [[0, 0], [0.3, 0.5], [0.7, 0.85], [1, 1]] },
+    { "id": "ph_pause",       "toward": 0,    "curve": [[1, 0], [1.5, 1]] },
+    { "id": "ph_depth",       "toward": 0.2,  "curve": [[0, 0], [0.3, 1]] },
+    { "id": "ph_breath",      "toward": 0,    "curve": [[0.3, 0], [1, 1]] },
+    { "id": "ph_fade_in",     "toward": 5,    "curve": [[0, 0], [0.7, 1]] },
+    { "id": "ph_fade_out",    "toward": 6,    "curve": [[0.3, 0], [0.7, 1]] },
+    { "id": "hm_transition",  "toward": 2,    "curve": [[0, 0], [0.2, 1]] },
+
+    { "id": "hm_valence",     "add": 0.25,    "curve": [[0, 0], [0.3, 0.4], [1, 1]] },
+    { "id": "hm_tension",     "add": -0.1,    "curve": [[0, 0], [1, 1]] },
+    { "id": "mix_night",      "toward": 0,    "curve": [[0.15, 0], [0.5, 1]] },
+
+    { "id": "ph_light",       "toward": 0,    "curve": [[0.3, 0], [0.5, 1]] },
+    { "id": "ph_stability",   "toward": 0.3,  "curve": [[0.3, 0], [0.7, 1]] },
+    { "id": "ph_stability",   "toward": 0.1,  "curve": [[1, 0], [2, 1]] },
+    { "id": "hm_voices",      "add": 2,       "curve": [[0.3, 0], [0.7, 1]] },
+    { "id": "hm_motion",      "add": 2,       "curve": [[0.3, 0], [1, 1]] },
+    { "id": "hm_mode",        "toward": 5,    "curve": [[0.3, 0], [0.7, 1]] },
+    { "id": "vo_cutoff",      "add": 1,       "curve": [[0.3, 0], [1, 1]] },
+    { "id": "vo_cutoff",      "add": 0.5,     "curve": [[1, 0], [2, 1]] },
+    { "id": "vo_attack",      "toward": 3,    "curve": [[0.3, 0], [1, 1]] },
+    { "id": "mix_high_tilt",  "toward": 2,    "curve": [[0.3, 0], [1, 1]] },
+    { "id": "ar_presence",    "toward": 1,    "curve": [[0.3, 0], [0.6, 1]] },
+    { "id": "ar_speed",       "add": 0.3,     "curve": [[0.5, 0], [2, 1]] },
+
+    { "id": "ml_presence",    "toward": 1,    "curve": [[0.6, 0], [0.8, 1]] },
+    { "id": "ml_density",     "add": 0.3,     "curve": [[0.7, 0], [2, 1]] },
+    { "id": "ml_level",       "add": 3,       "curve": [[0.7, 0], [2, 1]] },
+    { "id": "ml_flourish",    "toward": 0.6,  "curve": [[0.7, 0], [1, 1]] },
+    { "id": "ml_flourish",    "toward": 1,    "curve": [[1, 0], [2, 1]] },
+    { "id": "ml_flourish_level", "toward": -12, "curve": [[0.7, 0], [1, 1]] },
+    { "id": "rv_wet",         "add": -15,     "curve": [[0.7, 0], [1, 1]] },
+    { "id": "nb_level",       "add": -4,      "curve": [[0.7, 0], [1, 1]] }
+  ],
+  "call": {
+    "from_level": 0.7,
+    "every_seconds": [[0.7, 90], [1, 45], [1.5, 25], [2, 12]],
+    "low": 72,
+    "step_ms": 220,
+    "notes": [[0, 1, 0.7], [2, 1, 0.85], [1, 1, 0.75], [3, 3, 1]]
+  }
+}

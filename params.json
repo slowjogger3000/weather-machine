@@ -2,7 +2,7 @@
   "version": 1,
   "sampleRate": 48000,
   "monitorCount": 13,
-  "groups": ["Weather", "Sky", "City", "Earth", "Space", "Notes", "Chord", "Harmony", "Phrase", "Arp", "Melody", "Noise", "Tone", "Drone", "Extras", "Reverb", "Clouds", "Mix"],
+  "groups": ["Weather", "Sky", "City", "Earth", "Space", "Notes", "Chord", "Harmony", "Phrase", "Arp", "Melody", "Noise", "Tone", "Drone", "Extras", "Reverb", "Clouds", "Mix", "Wake"],
   "params": [
     { "index": 0, "id": "mix_master", "name": "Master", "group": "Mix", "kind": "continuous", "min": -60, "max": 0, "default": -6, "unit": "dB", "labels": "" },
     { "index": 1, "id": "mix_test_tone", "name": "Test tone", "group": "Mix", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
@@ -257,7 +257,9 @@
     { "index": 250, "id": "wx_asteroid_ld", "name": "Asteroid distance", "group": "Space", "kind": "continuous", "min": 0, "max": 10, "default": 5, "unit": "LD", "labels": "" },
     { "index": 251, "id": "ev_fire_asteroid", "name": "Fire: asteroid", "group": "Space", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
     { "index": 252, "id": "ev_fire_burst", "name": "Fire: gamma-ray burst", "group": "Space", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
-    { "index": 253, "id": "ev_fire_wave", "name": "Fire: gravitational wave", "group": "Space", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" }
+    { "index": 253, "id": "ev_fire_wave", "name": "Fire: gravitational wave", "group": "Space", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
+    { "index": 254, "id": "wk_on", "name": "Wake sequence", "group": "Wake", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
+    { "index": 255, "id": "wk_level", "name": "Wake level", "group": "Wake", "kind": "continuous", "min": 0, "max": 2, "default": 0, "unit": "", "labels": "" }
   ],
   "inputs": [
     { "index": 0, "id": "temperature", "name": "Temperature", "unit": "C", "min": -20, "max": 35, "default": 7 },
