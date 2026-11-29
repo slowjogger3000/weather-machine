@@ -26,5 +26,11 @@
 
   "accelerando_min_group": 1,
   "ritardando_max_group": 8,
-  "drift_chord_bars": [2, 4]
+  "drift_chord_bars": [2, 4],
+
+  "loop_chance": 0.25,
+  "loop_minutes_between": 30,
+  "loop_chords": [2, 3],
+  "loop_repeats": [2, 6],
+  "loop_pause_bars": [1, 2]
 }

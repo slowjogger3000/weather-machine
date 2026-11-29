@@ -15,7 +15,7 @@ const MONITOR = { peakL: 0, peakR: 1, voices: 4, chordKind: 5, chordRoot: 6, key
 const MOOD = {
   source: 0, day: 1, hour: 2, modeTarget: 4, brightness: 5, position: 6, light: 7, family: 8, transition: 9,
   leadIn: 10, weatherSpeed: 11, greyDays: 12, rising: 13, baseRoot: 14, keyRoot: 15, droneRoot: 16,
-  daySteps: 17, dayLevel: 18, moonLevel: 19, nightKey: 20, starField: 21,
+  daySteps: 17, dayLevel: 18, moonLevel: 19, nightKey: 20, starField: 21, moment: 22, momentLevel: 23,
 };
 
 export const pitchName = (pc) => (Number.isInteger(pc) && pc >= 0 ? PITCH[pc % 12] : null);
@@ -43,6 +43,8 @@ export class EventLog {
         this.push({ type: 'pattern', time: pieceTime, family: v });
       } else if (event === 'sky') {
         this.push({ type: 'sky', time: pieceTime, name, value: v });
+      } else if (event === 'moment') {
+        this.push({ type: 'moment', time: pieceTime, start: name === 'start', index: v - 1 });
       } else if (event === 'harmony' && name === 'wonder_move') {
         this.push({ type: 'wonder', time: pieceTime, value: v });
       }
@@ -51,7 +53,7 @@ export class EventLog {
   push(e) { this.list.push(e); if (this.list.length > this.keep) this.list.shift(); }
 }
 
-// report: the worklet's monitor message. spec: params.json. context: { delayMs, source, events, familyNames, chordNames }
+// report: the worklet's monitor message. spec: params.json. context: { delayMs, source, events, familyNames, chordNames, momentNames }
 export function snapshot(report, spec, context) {
   const m = report.values, mood = report.mood, p = report.pattern;
   const inputs = {};
@@ -120,6 +122,13 @@ export function snapshot(report, spec, context) {
       dayClimb: { level: Math.round(mood[MOOD.dayLevel]), steps: Math.round(mood[MOOD.daySteps]) },
       moonClimb: Math.round(mood[MOOD.moonLevel]), nightKey: mood[MOOD.nightKey] >= 0.5, starField: round(mood[MOOD.starField]),
     },
+    // A convergence: a rare meeting of conditions (config/mapping.json "moments") with its own music.
+    moment: (() => {
+      const index = Math.round(mood[MOOD.moment]) - 1;
+      if (index < 0) return null;
+      const m = context.momentNames?.[index];
+      return { id: m?.id ?? null, name: m?.name ?? null, level: round(mood[MOOD.momentLevel], 2) };
+    })(),
     inputs,
     driven,
     events: context.events?.list ?? [],

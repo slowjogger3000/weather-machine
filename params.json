@@ -68,7 +68,7 @@
     { "index": 61, "id": "ph_pause", "name": "Pause share", "group": "Phrase", "kind": "continuous", "min": 0, "max": 1, "default": 0.4, "unit": "", "labels": "" },
     { "index": 62, "id": "ph_depth", "name": "Pause depth", "group": "Phrase", "kind": "continuous", "min": 0, "max": 1, "default": 0.5, "unit": "", "labels": "" },
     { "index": 63, "id": "ph_breath", "name": "Breath chance", "group": "Phrase", "kind": "continuous", "min": 0, "max": 0.6, "default": 0.2, "unit": "", "labels": "" },
-    { "index": 64, "id": "ph_family", "name": "Pattern family", "group": "Phrase", "kind": "stepped", "min": 0, "max": 7, "default": 0, "unit": "", "labels": "Auto|Stanza|Call and answer|Pulse|Drift|Accelerando|Ritardando|Sea" },
+    { "index": 64, "id": "ph_family", "name": "Pattern family", "group": "Phrase", "kind": "stepped", "min": 0, "max": 8, "default": 0, "unit": "", "labels": "Auto|Stanza|Call and answer|Pulse|Drift|Accelerando|Ritardando|Sea|Loop" },
     { "index": 65, "id": "ph_long", "name": "Long pauses", "group": "Phrase", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
     { "index": 66, "id": "ph_swell", "name": "Swell period", "group": "Phrase", "kind": "continuous", "min": 0, "max": 20, "default": 0, "unit": "s", "labels": "" },
     { "index": 67, "id": "ph_drone_pause", "name": "Drone in pauses", "group": "Phrase", "kind": "stepped", "min": 0, "max": 3, "default": 0, "unit": "", "labels": "Follow depth|Always|Never|Sometimes" },
