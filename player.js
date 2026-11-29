@@ -37,6 +37,7 @@ let lastPollOk = 0;
 let analyser = null;         // the sound, for visualizers (an AnalyserNode)
 let latest = null;           // the last snapshot
 const events = new EventLog();
+let outGain = null;
 let volumeDb = Math.max(-40, Math.min(0, spec.params[masterIndex].default));
 let statusNow = { text: 'Loading…', error: false, playing: false };
 
@@ -250,7 +251,11 @@ async function start() {
   node.port.onmessage = onEngine;
   node.port.postMessage({ type: 'master', value: master() });
   for (const [index, value] of local) node.port.postMessage({ type: 'local', index, value });
-  node.connect(context.destination);
+  // A gain after the engine, so Stop fades out before the device is suspended: a hard suspend on
+  // iPhone left a short high buzz (Eirik, 2026-11-29).
+  outGain = context.createGain();
+  node.connect(outGain);
+  outGain.connect(context.destination);
   analyser = context.createAnalyser();   // a tap for visualizers; it does not change the sound
   analyser.fftSize = 2048;
   analyser.smoothingTimeConstant = 0.85;
@@ -268,12 +273,26 @@ async function setPlaying(on) {
   if (on) {
     if (!context) await start();
     await context.resume();
+    fadeOut(false);
     status(line ? 'Playing' : 'Joining the piece…');
     plan_();
   } else if (context) {
+    await fadeOut(true);
+    if (wanted) return;                     // Start again during the fade: setPlaying(true) took over
     await context.suspend();
     status('Paused');
   }
+}
+
+// Fade the output down (true) or up (false) over FADE_S; resolves when a fade down is done.
+const FADE_S = 0.35;
+function fadeOut(down) {
+  if (!outGain) return Promise.resolve();
+  const g = outGain.gain, t = context.currentTime;
+  g.cancelScheduledValues(t);
+  g.setValueAtTime(g.value, t);
+  g.linearRampToValueAtTime(down ? 0 : 1, t + FADE_S);
+  return down ? new Promise((resolve) => setTimeout(resolve, FADE_S * 1000 + 60)) : Promise.resolve();
 }
 
 // Back from a call or another app: go on if the listener had it playing.

@@ -67,6 +67,23 @@ export class EventLog {
   push(e) { this.list.push(e); if (this.list.length > this.keep) this.list.shift(); }
 }
 
+// F4: the engine's place (wm_place JSON) as { name, lat, lon, utcOffset }; parsed once per text.
+let placeText = null;
+let placeValue = null;
+function placeOf(text) {
+  if (!text) return null;
+  if (text !== placeText) {
+    placeText = text;
+    try {
+      const p = JSON.parse(text);
+      placeValue = { name: p.name, lat: p.lat, lon: p.lon, utcOffset: p.offset_now ?? p.utc_offset };
+    } catch {
+      placeValue = null;
+    }
+  }
+  return placeValue;
+}
+
 // report: the worklet's monitor message. spec: params.json. context: { delayMs, source, events, familyNames, chordNames, momentNames, calendar }
 // calendar: { seasons: [{ id, name }], days: [{ id, name }] } from config/calendar.json
 export function snapshot(report, spec, context) {
@@ -102,6 +119,7 @@ export function snapshot(report, spec, context) {
   const current = rows[p[1]];
   const chord = report.chord;
   return {
+    place: placeOf(report.place),
     time: { piece: report.pieceTime, delayMs: context.delayMs, hourUtc: round(mood[MOOD.hour], 2), dayOfYear: Math.round(mood[MOOD.day]) },
     playing: {
       chord: chord && barKind !== 2 ? { name: chord.name, camelot: chord.camelot === '-' ? null : chord.camelot, root: pitchName(Math.round(m[MONITOR.chordRoot])), kind: context.chordNames?.[chordKind] ?? null } : null,

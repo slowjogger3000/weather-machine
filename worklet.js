@@ -47,7 +47,7 @@ class WeatherMachineProcessor extends AudioWorkletProcessor {
     this.busyMs = 0;
     // performance.now() is missing in some worklet scopes; Date.now() is coarse but averages out.
     this.clock = globalThis.performance?.now ? () => globalThis.performance.now() : () => Date.now();
-    this.report = { type: 'monitor', values: new Float32Array(this.monitor.length), log: '', load: 0, pattern: new Int32Array(this.pattern.length), mood: new Float32Array(this.mood.length), pieceTime: 0, chord: null };
+    this.report = { type: 'monitor', values: new Float32Array(this.monitor.length), log: '', load: 0, pattern: new Int32Array(this.pattern.length), mood: new Float32Array(this.mood.length), pieceTime: 0, chord: null, place: '' };
     this.port.onmessage = ({ data }) => {
       if (data.type === 'params') this.setParams(data.values);
       else if (data.type === 'master') { this.master = data.value; this.params[this.masterIndex] = data.value; }
@@ -162,6 +162,8 @@ class WeatherMachineProcessor extends AudioWorkletProcessor {
     this.report.mood.set(this.mood);
     this.report.pieceTime = this.wasm.wmw_piece_time();
     this.report.chord = this.chordNames();
+    const placeLength = this.wasm.wmw_place ? this.wasm.wmw_place() : 0;
+    this.report.place = placeLength > 0 ? this.readUtf8(placeLength) : '';
     const length = this.wasm.wmw_read_log();
     this.report.log = length > 0 ? this.readText(length) : '';
     // Share of the available time the engine used: 1 means it can only just keep up.

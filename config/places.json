@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "about": "Places (docs/NEXT_PLAN.md, F4) for scenarios (\"place\" in config/scenarios.json) and the Mac's place list (Live tab). lat and lon in degrees (north and east positive), utc_offset is standard time in hours, dst a summer-time rule (none, eu, us, au_south, nz), region norway (Sámi seasons, primstav, Norwegian marked days) or other. Normals per month, January to December: mean temperature (C), precipitation (mm a month), total cloud cover (%). Bergen is the reference: the mapping's thresholds were tuned there, so relative values (temperature_rel, precip_rel) equal the raw ones in Bergen. The normals are rough values from climate tables, not measured series: replace them when a proper source is chosen.",
+  "places": {
+    "bergen": {
+      "name": "Bergen", "lat": 60.39, "lon": 5.32, "utc_offset": 1, "dst": "eu", "region": "norway",
+      "normals": {
+        "temperature": [2.4, 2.3, 3.7, 6.8, 10.5, 13.4, 15.5, 15.3, 12.5, 8.8, 5.5, 3.3],
+        "precip": [250, 200, 190, 120, 105, 125, 145, 200, 250, 265, 270, 275],
+        "cloud": [82, 78, 74, 68, 64, 66, 70, 72, 76, 80, 82, 84]
+      }
+    },
+    "oslo": {
+      "name": "Oslo", "lat": 59.91, "lon": 10.75, "utc_offset": 1, "dst": "eu", "region": "norway",
+      "normals": {
+        "temperature": [-2.3, -2.0, 1.0, 5.8, 11.0, 15.2, 17.6, 16.4, 12.0, 6.6, 2.3, -1.4],
+        "precip": [55, 45, 40, 45, 60, 75, 85, 95, 85, 90, 85, 60],
+        "cloud": [75, 70, 65, 60, 58, 58, 60, 62, 66, 72, 78, 78]
+      }
+    },
+    "trondheim": {
+      "name": "Trondheim", "lat": 63.43, "lon": 10.39, "utc_offset": 1, "dst": "eu", "region": "norway",
+      "normals": {
+        "temperature": [-1.5, -1.0, 1.0, 4.6, 8.6, 12.0, 14.6, 14.0, 10.6, 6.0, 2.4, -0.6],
+        "precip": [80, 70, 65, 55, 55, 70, 90, 90, 100, 105, 85, 90],
+        "cloud": [78, 74, 70, 65, 62, 64, 66, 68, 72, 76, 78, 80]
+      }
+    },
+    "tromso": {
+      "name": "Tromsø", "lat": 69.65, "lon": 18.96, "utc_offset": 1, "dst": "eu", "region": "norway",
+      "normals": {
+        "temperature": [-3.6, -3.6, -2.4, 0.8, 4.9, 9.0, 12.3, 11.3, 7.6, 3.3, 0.0, -2.3],
+        "precip": [105, 95, 90, 65, 55, 60, 75, 85, 105, 125, 105, 110],
+        "cloud": [80, 78, 74, 72, 72, 74, 75, 76, 78, 80, 80, 80]
+      }
+    },
+    "dhaka": {
+      "name": "Dhaka", "lat": 23.81, "lon": 90.41, "utc_offset": 6, "dst": "none", "region": "other",
+      "normals": {
+        "temperature": [18.6, 22.0, 26.5, 28.7, 29.0, 29.0, 28.8, 28.9, 28.6, 27.6, 23.9, 20.0],
+        "precip": [8, 20, 50, 130, 280, 340, 400, 330, 310, 170, 30, 10],
+        "cloud": [15, 15, 20, 35, 55, 80, 85, 82, 72, 45, 20, 15]
+      }
+    },
+    "singapore": {
+      "name": "Singapore", "lat": 1.35, "lon": 103.82, "utc_offset": 8, "dst": "none", "region": "other",
+      "normals": {
+        "temperature": [26.7, 27.3, 27.7, 28.1, 28.5, 28.5, 28.1, 28.0, 27.8, 27.8, 27.0, 26.5],
+        "precip": [240, 160, 185, 180, 170, 130, 155, 160, 140, 160, 255, 290],
+        "cloud": [70, 65, 65, 68, 70, 70, 70, 70, 70, 72, 75, 75]
+      }
+    },
+    "ushuaia": {
+      "name": "Ushuaia", "lat": -54.80, "lon": -68.30, "utc_offset": -3, "dst": "none", "region": "other",
+      "normals": {
+        "temperature": [9.6, 9.2, 7.7, 5.6, 3.2, 1.7, 1.3, 2.2, 3.8, 6.0, 7.6, 8.8],
+        "precip": [45, 40, 50, 55, 55, 55, 45, 45, 40, 35, 35, 45],
+        "cloud": [78, 78, 80, 80, 80, 80, 78, 78, 78, 78, 78, 78]
+      }
+    },
+    "new_york": {
+      "name": "New York", "lat": 40.71, "lon": -74.01, "utc_offset": -5, "dst": "us", "region": "other",
+      "normals": {
+        "temperature": [0.9, 1.9, 5.7, 11.6, 17.3, 22.6, 25.5, 24.9, 21.0, 14.9, 9.0, 3.5],
+        "precip": [90, 80, 105, 100, 95, 105, 115, 105, 100, 100, 90, 105],
+        "cloud": [60, 58, 58, 58, 58, 52, 50, 48, 48, 50, 58, 62]
+      }
+    },
+    "sydney": {
+      "name": "Sydney", "lat": -33.87, "lon": 151.21, "utc_offset": 10, "dst": "au_south", "region": "other",
+      "normals": {
+        "temperature": [23.1, 23.1, 21.9, 19.4, 16.4, 13.9, 13.1, 14.2, 16.7, 18.8, 20.4, 22.0],
+        "precip": [100, 120, 130, 125, 100, 135, 70, 80, 60, 75, 85, 75],
+        "cloud": [62, 62, 60, 55, 52, 52, 48, 45, 48, 55, 60, 60]
+      }
+    },
+    "wellington": {
+      "name": "Wellington", "lat": -41.29, "lon": 174.78, "utc_offset": 12, "dst": "nz", "region": "other",
+      "normals": {
+        "temperature": [17.6, 17.8, 16.6, 14.4, 12.2, 10.2, 9.4, 10.0, 11.4, 12.8, 14.4, 16.3],
+        "precip": [80, 80, 95, 100, 120, 130, 140, 120, 100, 110, 90, 90],
+        "cloud": [65, 62, 65, 68, 70, 72, 72, 70, 70, 70, 68, 66]
+      }
+    }
+  }
+}

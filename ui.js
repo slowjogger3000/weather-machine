@@ -109,7 +109,7 @@
       ready: true, playing: playing, paused: !playing, startLabel: playing ? 'Stop' : 'Start',
       status: o.status || (playing ? 'Playing' : 'Press Start to listen.'),
       sample: s.sample || '',
-      headline: 'Bergen',
+      headline: (s.place && s.place.name) || 'Bergen',
       lightLine: cap(phase) + (phase ? ' · ' : '') + skyLine,
       momentLine: moment ? moment.name : '',
       resting: !chord,

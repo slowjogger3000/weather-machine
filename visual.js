@@ -128,11 +128,16 @@
     // sleep: 0..1, how far the picture has gone down for the night (1 = almost black: a thin ring and one soft light).
     var opts = { horizon: 0.6, shape: 'wheel', focusX: 0.5, focusY: 0, wheel: 0.33, sleep: 0, font: 'ui-monospace, Menlo, monospace' };
     var wantCut = false, frames = 0;
+    var wake = null, WAKE_MS = 2600;
     function setOptions(o) {
       if (!o) return;
       for (var k in o) {
         if (!((typeof o[k] === 'number' && isFinite(o[k])) || (typeof o[k] === 'string' && o[k]))) continue;
         if (k === 'shape' && o[k] !== opts.shape && frames > 0) wantCut = true;
+        // Sleep off (a big step down): ease the picture back over WAKE_MS on a smoothstep, so it starts
+        // gently and moves evenly even if a phone drops frames (Eirik, 2026-11-29: the exit was choppy).
+        if (k === 'sleep' && place && o[k] < place.s - 0.2) wake = { from: place.s, at: performance.now() };
+        if (k === 'sleep' && o[k] > opts.sleep) wake = null;
         opts[k] = o[k];
       }
     }
@@ -209,7 +214,7 @@
 
       // A scene the picture cannot move to: dissolve instead.
       var sample = s.sample || '', hourNow = T.day * 24 + num(time.hourUtc, 12);
-      if (!hadSnap || sample !== prevSample || Math.abs(hourNow - prevHour) > 0.4 || Math.abs(T.sun - prevSun) > 4) wantCut = true;
+      if ((!hadSnap || sample !== prevSample || Math.abs(hourNow - prevHour) > 0.4 || Math.abs(T.sun - prevSun) > 4)) wantCut = true;
       hadSnap = true; prevSample = sample; prevHour = hourNow; prevSun = T.sun;
 
       var playing = s.playing || {}, chord = playing.chord, notes = playing.notes || [];
@@ -260,10 +265,16 @@
     function cut() {
       wantCut = false;
       if (canvas.width < 2 || canvas.height < 2) return;
-      ghost.width = canvas.width; ghost.height = canvas.height;
-      if (frames > 1) ghostCtx.drawImage(canvas, 0, 0);
-      else { ghostCtx.fillStyle = rgba(GROUND, 1); ghostCtx.fillRect(0, 0, ghost.width, ghost.height); }
-      fade = 1; P = null; keySm = null; droneSm = null; barLv = [];
+      // Asleep the picture is dark: snap to the new scene with no cross-fade. A full-window blit each frame
+      // for 5 s (after the phone was locked) made Sleep off stutter on iPhone (Eirik, 2026-11-29).
+      if (frames > 1 && place && place.s > 0.9) fade = 0;
+      else {
+        ghost.width = canvas.width; ghost.height = canvas.height;
+        if (frames > 1) ghostCtx.drawImage(canvas, 0, 0);
+        else { ghostCtx.fillStyle = rgba(GROUND, 1); ghostCtx.fillRect(0, 0, ghost.width, ghost.height); }
+        fade = 1;
+      }
+      P = null; keySm = null; droneSm = null; barLv = [];
       for (var k in voices) {
         if (voices[k].target > 0) { voices[k].level = 1; voices[k].wait = 0; voices[k].open = chordOpen ? 1 : 0; }
         else delete voices[k];
@@ -321,7 +332,11 @@
     function draw(dt) {
       var glide = 1 - Math.exp(-dt / 1.4);
       if (!place) place = { h: opts.horizon, x: opts.focusX, y: opts.focusY, r: opts.wheel, s: opts.sleep, a: -0.9 };
-      place.s += (opts.sleep - place.s) * glide;
+      if (wake) {
+        var wk = clamp((performance.now() - wake.at) / WAKE_MS, 0, 1);
+        place.s = opts.sleep + (wake.from - opts.sleep) * (1 - wk * wk * (3 - 2 * wk));
+        if (wk >= 1) wake = null;
+      } else place.s += (opts.sleep - place.s) * glide;
       place.h += (opts.horizon - place.h) * glide; place.x += (opts.focusX - place.x) * glide;
       place.y += (opts.focusY - place.y) * glide; place.r += (opts.wheel - place.r) * glide;
       var hz = H * clamp(place.h, 0.3, 0.92) - P.tide * 7;
