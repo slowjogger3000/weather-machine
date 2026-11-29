@@ -10,14 +10,21 @@ export const BAR_KINDS = ['chord', 'hold', 'pause'];
 export const SOURCES = ['off', 'sliders', 'scenario', 'replay', 'live'];
 const PITCH = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
-const MOOD_HEADER = 29;
+const MOOD_HEADER = 43;
 const MONITOR = { peakL: 0, peakR: 1, voices: 4, chordKind: 5, chordRoot: 6, keyRoot: 7, mode: 8, stage: 9, barKind: 10, position: 11, length: 12 };
 const MOOD = {
   source: 0, day: 1, hour: 2, modeTarget: 4, brightness: 5, position: 6, light: 7, family: 8, transition: 9,
   leadIn: 10, weatherSpeed: 11, greyDays: 12, rising: 13, baseRoot: 14, keyRoot: 15, droneRoot: 16,
   daySteps: 17, dayLevel: 18, moonLevel: 19, nightKey: 20, starField: 21, moment: 22, momentLevel: 23,
   season: 24, summerSide: 25, yearFifths: 26, markedDay: 27, markedLevel: 28,
+  solarEclipse: 29, lunarEclipse: 30, supermoon: 31, milkyWay: 32, noctilucent: 33, meteors: 34, constellation: 35,
+  retrograde: 36, weekdayRuler: 37, hourRuler: 38, sunSign: 39, moonSign: 40, saros: 41, astrology: 42,
 };
+export const RULERS = ['sun', 'moon', 'mars', 'mercury', 'jupiter', 'venus', 'saturn'];
+export const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
+export const EXTENSIONS = ['ninth', 'eleventh', 'thirteenth', 'sus', 'sharp_eleventh'];
+const ASPECTS = ['conjunction', 'opposition', 'trine', 'square', 'sextile'];
+const BODIES = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'];
 
 export const pitchName = (pc) => (Number.isInteger(pc) && pc >= 0 ? PITCH[pc % 12] : null);
 export const noteName = (midi) => (midi >= 0 ? `${PITCH[midi % 12]}${Math.floor(midi / 12) - 1}` : null);
@@ -46,6 +53,12 @@ export class EventLog {
         this.push({ type: 'sky', time: pieceTime, name, value: v });
       } else if (event === 'moment') {
         this.push({ type: 'moment', time: pieceTime, start: name === 'start', index: v - 1 });
+      } else if (event === 'sky_event' && ASPECTS.includes(name)) {
+        this.push({ type: 'aspect', time: pieceTime, aspect: name, pair: v });
+      } else if (event === 'sky_event') {
+        this.push({ type: 'skyEvent', time: pieceTime, kind: name, note: v, noteName: noteName(v) });
+      } else if (event === 'astro') {
+        this.push({ type: 'astro', time: pieceTime, name, value: v });
       } else if (event === 'harmony' && name === 'wonder_move') {
         this.push({ type: 'wonder', time: pieceTime, value: v });
       }
@@ -143,6 +156,21 @@ export function snapshot(report, spec, context) {
         markedDay: index >= 0 ? { id: day?.id ?? null, name: day?.name ?? null, level: round(mood[MOOD.markedLevel], 2) } : null,
       };
     })(),
+    // Phase 10: rare sky events, deep space and the symbolic sky (core/Astro.h). Fractions 0..1.
+    space: {
+      solarEclipse: round(mood[MOOD.solarEclipse], 2), lunarEclipse: round(mood[MOOD.lunarEclipse], 2),
+      supermoon: round(mood[MOOD.supermoon], 2), milkyWay: round(mood[MOOD.milkyWay], 2),
+      noctilucent: round(mood[MOOD.noctilucent], 2), meteors: round(mood[MOOD.meteors], 2),
+      constellation: ['', 'orion', 'cygnus'][Math.round(mood[MOOD.constellation])] || null,
+      yearExtension: EXTENSIONS[Math.round(mood[MOOD.saros])] ?? null,
+      comet: (inputs.comet_mag?.value ?? 99) <= 6 ? { ra: inputs.comet_ra?.value ?? null, dec: inputs.comet_dec?.value ?? null, magnitude: inputs.comet_mag.value } : null,
+      cosmicRays: inputs.cosmic_rays?.value ?? null,
+    },
+    astrology: mood[MOOD.astrology] >= 0.5 ? {
+      dayRuler: RULERS[Math.round(mood[MOOD.weekdayRuler])] ?? null, hourRuler: RULERS[Math.round(mood[MOOD.hourRuler])] ?? null,
+      sunSign: SIGNS[Math.round(mood[MOOD.sunSign])] ?? null, moonSign: SIGNS[Math.round(mood[MOOD.moonSign])] ?? null,
+      retrograde: BODIES.filter((_, i) => (Math.round(mood[MOOD.retrograde]) >> i) & 1),
+    } : null,
     inputs,
     driven,
     events: context.events?.list ?? [],

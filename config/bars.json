@@ -1,9 +1,10 @@
 {
   "version": 1,
   "bar_seconds": {
-    "day": [8, 20],
-    "twilight": [12, 30],
-    "night": [20, 45],
-    "deep_night": [30, 60]
-  }
+    "day": [2, 5],
+    "twilight": [3, 7.5],
+    "night": [5, 11.25],
+    "deep_night": [7.5, 15]
+  },
+  "melody_notes_scale": 0.5
 }

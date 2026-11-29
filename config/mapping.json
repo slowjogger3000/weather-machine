@@ -14,6 +14,7 @@
     "heavy_rain": 2, "rain_margin": 0.3,
     "wonder_threshold": 0.6, "winter_wonder_threshold": 0.8, "wonder_from": 4,
     "summer_floor": 2, "winter_cap": 5,
+    "avalanche_from": 3, "news_tone_weight": 0.15,
     "look_ahead": true
   },
   "seasons": { "spring_from": 60, "summer_from": 152, "autumn_from": 244, "winter_from": 305 },
@@ -60,6 +61,15 @@
   "wind_pan": 0.6,
   "grey_days": { "cloud": 0.7, "share": 0.7, "days": 3, "clear_below": 0.4, "clearing_hours": 3 },
 
+  "events": {
+    "about": "Event tones (Phase 9, core/Events.h): planes, ships arriving, ISS passes, earthquakes, lightning, solar flares, satellite pings and departures. Events never change the chord; each plays a short gesture on notes of the sounding mode. At most cap_count tones per cap_minutes (pings included, leaving room for one real event); extras are dropped. A quake at or above quake_bypass_magnitude within quake_bypass_km ignores the cap. Departure pulses have their own cap and hours (local). Levels in dB before the panel's Event level.",
+    "cap_count": 3, "cap_minutes": 10, "aircraft_minutes": 10,
+    "departure_minutes": 2, "departure_from_hour": 6, "departure_to_hour": 23,
+    "quake_bypass_magnitude": 3, "quake_bypass_km": 300,
+    "pings_per_satellite": 0.5, "max_pings_per_hour": 12, "ping_sun_below": -6,
+    "flare_from": 4, "flare_rearm": 3.8,
+    "levels_db": { "aircraft": -10, "ferry": -2, "cruise": 0, "ship": -6, "iss": -12, "quake": 0, "lightning": -4, "departure": -18, "flare": -10, "ping": -20 }
+  },
   "moments_gap_hours": 3,
   "moments_about": "Convergences: rare meetings of conditions with music of their own. All of \"when\" (signals 0 to 1, or inputs in their units), \"dates\" (local, MM-DD, may wrap the year) and \"light\" must hold for hold_minutes. Then it fades in over fade_minutes (default 3), plays for lasts_minutes or until its conditions have failed for 5 min, and rests every_hours. One at a time, at least moments_gap_hours apart, first in the list wins. Effects: add (moves mapped settings), mode, chords (a loop of [chord name in chords.json, degree 1-7 of the mode], played once, repeats [low, high], after any key transition), motif (melody notes [degree 1-15, eighths of a bar] in each bar of the first chord).",
   "moments": [
@@ -328,6 +338,32 @@
       "when": {"haze": [0.7, 1], "still": [0.8, 1], "frost": [0.3, 1]}, "hold_minutes": 60, "lasts_minutes": 60, "every_hours": 336,
       "add": {"hm_tension": 0.2, "vo_cutoff": -0.4, "rv_damping": 0.2}, "chords": [["Minor triad, open", 1], ["Diminished", 2]], "repeats": [2, 4] }
   ],
+  "astro": {
+    "about": "Phase 10 (core/Astro.h, core/SkyEvents.h). Astrology (Space tab, as_on, on by default): the weekday's ruler and the planetary hour's ruler add their 'rulers' entry (the hour at hour_strength), the sun sign's element and, at night, the moon sign's element add their 'elements' entry (the moon at moon_sign_strength). Amounts are in the parameter's own units, only for parameters in 'outputs', and stay inside the output's range; on the moods and styles (hm_valence .. hm_folk) all of it together is capped at 'cap' of the range (spec: 0.15). While Mercury is retrograde a new pattern plays backwards with mercury_reverse_chance; a planet moving backwards sounds retrograde_cents flat, gliding there over retrograde_glide_minutes. The Saros cycle picks the year's chord extension (ninth, eleventh, thirteenth, sus, sharp eleventh), saros_bonus off its cost. Sky events (Space tab, sk_events): a lunar eclipse darkens the moon's mode by lunar_mode_drop at totality; a supermoon scales moonlight by supermoon_scale; Orion above orion_above or Cygnus above cygnus_above (degrees) under a dark sky (star field at least constellation_star_field) is a constellation; meteors on shower peaks every meteor_min to meteor_max minutes; noctilucent shimmer every noctilucent_min to max seconds; asteroids, gamma-ray bursts and aspects share cap_count per cap_minutes (gravitational waves ignore it), bursts at most one per burst_hours, asteroids within asteroid_max_ld lunar distances; planets near opposition or greatest elongation sound boost_db louder; two lights within conjunction_within degrees sound a held interval. Levels in dB before the panel's Sky event level.",
+    "hour_strength": 0.5, "moon_sign_strength": 0.5, "cap": 0.15,
+    "mercury_reverse_chance": 0.3, "retrograde_cents": -40, "retrograde_glide_minutes": 20,
+    "saros_bonus": 40, "lunar_mode_drop": 2, "supermoon_scale": 1.3,
+    "constellation_star_field": 0.25, "orion_above": 20, "cygnus_above": 60,
+    "cap_count": 2, "cap_minutes": 60, "meteor_min_minutes": 3, "meteor_max_minutes": 12,
+    "noctilucent_min_seconds": 45, "noctilucent_max_seconds": 150, "burst_hours": 24,
+    "asteroid_max_ld": 10, "conjunction_within": 3, "boost_db": 3,
+    "levels_db": { "meteor": -16, "noctilucent": -22, "asteroid": -6, "burst": -18, "wave": -2, "aspect": -12 },
+    "rulers": {
+      "sun": { "hm_valence": 0.05, "hm_centre": 1 },
+      "moon": { "hm_nostalgia": 0.05, "rv_wet": 3 },
+      "mars": { "hm_tension": 0.05, "ph_stability": -0.05 },
+      "mercury": { "hm_motion": 0.5, "ml_density": 0.05 },
+      "jupiter": { "hm_voices": 1, "hm_classical": 0.05 },
+      "venus": { "hm_jazz": 0.05, "vo_detune": 1 },
+      "saturn": { "ph_pause": 0.05, "hm_centre": -1 }
+    },
+    "elements": {
+      "fire": { "vo_cutoff": 0.1, "hm_valence": 0.03 },
+      "earth": { "hm_centre": -1, "ph_stability": 0.05 },
+      "air": { "hm_motion": 0.5, "ar_presence": 0.05 },
+      "water": { "rv_wet": 3, "hm_nostalgia": 0.03 }
+    }
+  },
   "signals": {
     "sun_high": ["sun", 0, 45],
     "warmth": ["temperature", -5, 20],
@@ -354,14 +390,26 @@
     "city": ["traffic", 0.2, 0.9],
     "tide_high": ["tide", -0.8, 0.8],
     "solar_max": ["sunspots", 30, 150],
-    "solar_min": ["sunspots", 60, 15]
+    "solar_min": ["sunspots", 60, 15],
+    "planes": ["aircraft", 2, 20],
+    "harbour": ["vessels", 5, 50],
+    "buses": ["transit", 20, 300],
+    "lightning_near": ["lightning", 1, 60],
+    "river_high": ["river_flow", 110, 250],
+    "deep_snow": ["snow_depth", 10, 150],
+    "price_high": ["spot_price", 0.5, 3],
+    "pollen_high": ["pollen", 0.5, 3],
+    "news_busy": ["news_volume", 0.5, 0.9],
+    "big_city": ["population", 270, 330],
+    "weak_krone": ["nok_index", 100, 130],
+    "prices_up": ["cpi", 100, 115], "cosmic_high": ["cosmic_rays", 100, 115]
   },
 
   "outputs": {
     "hm_valence": {"base": 0.42, "range": [0, 1], "terms": {"sun_high": 0.22, "warmth": 0.12, "high_pressure": 0.08, "clear": 0.12, "cloud": -0.1, "rain": -0.1, "fog": -0.08, "night": -0.15, "deep_night": -0.12, "winter": -0.05, "clearing": 0.15, "golden*morning": 0.1}},
     "hm_tension": { "base": 0.15, "range": [0, 1], "terms": { "falling": 0.3, "gusty": 0.2, "thunder": 0.3, "wind": 0.1, "still": -0.05, "rising": -0.05, "civil*morning": 0.12 } },
     "hm_nostalgia": { "base": 0.28, "range": [0, 1], "terms": { "twilight": 0.15, "blue_hour": 0.2, "golden*evening": 0.1, "waning*night": 0.2, "cakca": 0.15, "cakcageassi": 0.1, "rain*still": 0.15, "evening": 0.1, "sun_high": -0.15, "wind": -0.1, "thunder": -0.1 } },
-    "hm_wonder": { "base": 0.15, "range": [0, 1], "terms": { "clearing": 0.7, "aurora_kp*night*clear": 0.7, "frost*clear*morning": 0.4, "snow_fall*night": 0.4, "still*clear*night": 0.1, "civil*evening*clear": 0.15, "moon_up*day*clear": 0.1, "star_field": 0.1, "giddageassi": 0.1, "solar_max": 0.05 } },
+    "hm_wonder": { "base": 0.15, "range": [0, 1], "terms": { "clearing": 0.7, "aurora_kp*night*clear": 0.7, "frost*clear*morning": 0.4, "snow_fall*night": 0.4, "still*clear*night": 0.1, "civil*evening*clear": 0.15, "moon_up*day*clear": 0.1, "star_field": 0.1, "giddageassi": 0.1, "solar_max": 0.05, "constellation": 0.1, "lunar_totality": 0.3 } },
 
     "hm_classical": { "base": 0.3, "range": [0, 1], "terms": { "clearing": 0.3, "gidda": 0.2, "giddageassi": 0.1, "summer_side": 0.05, "day*clear": 0.1 } },
     "hm_jazz": { "base": 0.25, "range": [0, 1], "terms": { "rain": 0.25, "evening": 0.15, "blue_hour": 0.15, "warmth*humid": 0.15, "geassi": 0.2, "cakcageassi": 0.15, "cakca": 0.1, "giddageassi": 0.1, "summer_side": 0.05 } },
@@ -369,10 +417,10 @@
 
     "hm_motion": { "base": 0.15, "range": [1, 6], "terms": { "drama": 0.55, "day": 0.25, "weather_speed": 0.4, "night": -0.1 } },
     "hm_voices": { "base": 0.35, "range": [3, 6], "terms": { "sun_high": 0.4, "night": -0.25, "moonlight*night": 0.25, "cloud": -0.1, "night_key*moon_up": 0.1, "geassi": 0.1, "dalvi": -0.1 } },
-    "hm_centre": {"base": 0.54, "range": [53, 66], "terms": {"sun_high": 0.385, "blue_hour": -0.115, "gidda": 0.08, "solar_min": -0.04}},
+    "hm_centre": {"base": 0.54, "range": [53, 66], "terms": {"sun_high": 0.385, "blue_hour": -0.115, "gidda": 0.08, "solar_min": -0.04, "big_city": 0.01}},
     "hm_no_third": {"base": 0, "range": [0, 1], "terms": {"fog": 0.6, "frost": 0.3, "deep_night": 0.1, "night*still": 0.1}},
 
-    "ph_stability": { "base": 0.75, "range": [0, 1], "terms": { "falling": -0.45, "gusty": -0.3, "wind": -0.1, "weather_speed": -0.3, "thunder": -0.2, "still": 0.1, "dalvi": 0.1 } },
+    "ph_stability": { "base": 0.75, "range": [0, 1], "terms": { "falling": -0.45, "gusty": -0.3, "wind": -0.1, "weather_speed": -0.3, "thunder": -0.2, "still": 0.1, "dalvi": 0.1, "lightning_near": -0.2, "news_busy": -0.05 } },
     "ph_pause": { "base": 0.35, "range": [0, 1], "terms": { "still": 0.15, "night": 0.15, "snow_fall": 0.15, "fog": 0.15, "rain": -0.12, "wind": -0.1, "city*day": -0.1 } },
     "ph_depth": { "base": 0.35, "range": [0, 1], "terms": { "still": 0.2, "night": 0.25, "snow_fall": 0.2, "fog": 0.2, "wind": -0.25, "rain": -0.15, "city*day": -0.15 } },
     "ph_breath": { "base": 0.1, "range": [0, 0.6], "terms": { "night*still": 0.5, "still": 0.1, "wind": -0.1, "thunder": -0.1 } },
@@ -382,33 +430,34 @@
     "ml_presence": { "base": 0.3, "range": [0, 1], "terms": { "twilight": 0.2, "clear*day": 0.1, "night": -0.15, "wind": -0.1 } },
     "ml_density": { "base": 0.35, "range": [0, 1], "terms": { "day": 0.1, "night": -0.15 } },
 
-    "vo_swell": { "base": 0.15, "range": [0, 4], "terms": { "gust_now": 0.7, "wind": 0.15 } },
+    "vo_swell": { "base": 0.15, "range": [0, 4], "terms": { "gust_now": 0.7, "wind": 0.15, "harbour": 0.08 } },
     "vo_stagger": { "base": 0.25, "range": [2, 20], "terms": { "gusty": 0.5, "night": 0.15 } },
     "vo_drift": { "base": 0.25, "range": [2, 6], "terms": { "warmth": 0.75 } },
     "vo_vibrato": {"base": 0, "range": [0, 20], "terms": {"gusty": 0.35, "wind": 0.2, "rain_now": 0.15, "warmth*humid": 0.15, "twilight": 0.1, "still*night": 0.05}},
     "vo_vibrato_rate": {"base": 0.12, "range": [0.2, 7], "terms": {"wind": 0.3, "gust_now": 0.25, "rain_now": 0.1, "still": -0.08, "night": -0.06, "deep_night": -0.04}},
     "vo_vibrato_spread": {"base": 0.3, "range": [0, 1], "terms": {"gusty": 0.4, "weather_speed": 0.3, "still": -0.15}},
-    "vo_detune": {"base": 0.03, "range": [0, 15], "terms": {"fog": 0.35, "humid*warmth": 0.2, "haze": 0.2, "rain": 0.15, "autumn": 0.1, "twilight": 0.1, "frost": -0.05}},
+    "vo_detune": {"base": 0.03, "range": [0, 15], "terms": {"fog": 0.35, "humid*warmth": 0.2, "haze": 0.2, "rain": 0.15, "autumn": 0.1, "twilight": 0.1, "frost": -0.05, "weak_krone": 0.02, "prices_up": 0.02}},
     "vo_echo": {"base": 0, "range": [0, 0.4], "terms": {"fog": 0.5, "still*humid": 0.3, "twilight": 0.2, "night*still": 0.15, "wind": -0.2}},
     "ar_echo": {"base": 0.25, "range": [0, 1], "terms": {"fog": 0.2, "still": 0.1, "rain_now": 0.1, "wind": -0.1}},
     "ml_echo": {"base": 0.3, "range": [0, 1], "terms": {"fog": 0.2, "twilight": 0.15, "still": 0.1, "wind": -0.15}},
     "ml_echo_time": {"base": 0.35, "range": [0.25, 1.25], "terms": {"fog": 0.3, "still": 0.2, "night": 0.1, "wind": -0.25, "gust_now": -0.1}},
     "ml_feedback": {"base": 0.38, "range": [0.1, 0.75], "terms": {"fog": 0.3, "still*humid": 0.2, "night": 0.1, "wind": -0.25, "gusty": -0.1}},
-    "vo_cutoff": {"base": 0.45, "range": [1.5, 3.5], "terms": {"sun_high": 0.2, "bright_now": 0.1, "golden": 0.1, "fog": -0.2, "haze": -0.15, "night": -0.3, "tide_high": 0.05, "deep_night": -0.1}},
+    "vo_cutoff": {"base": 0.45, "range": [1.5, 3.5], "terms": {"sun_high": 0.2, "bright_now": 0.1, "golden": 0.1, "fog": -0.2, "haze": -0.15, "night": -0.3, "tide_high": 0.05, "deep_night": -0.1, "pollen_high": -0.08, "deep_snow": -0.1, "price_high": -0.03}},
     "vo_attack": { "base": 0.2, "range": [5, 20], "terms": { "night": 0.3, "fog": 0.25, "dew_close": 0.15 } },
     "vo_shimmer_on": {"base": 0, "range": [0, 1], "terms": {"aurora_kp*night*clear": 1, "moonlight*night*clear": 0.4, "solar_max*night*clear": 0.3}},
 
-    "nb_level": { "base": 0.35, "range": [-36, -16], "terms": { "wind": 0.45, "rain_now": 0.2, "city*day": 0.1, "still": -0.1 } },
+    "nb_level": { "base": 0.35, "range": [-36, -16], "terms": { "wind": 0.45, "rain_now": 0.2, "city*day": 0.1, "buses*day": 0.06, "river_high": 0.08, "still": -0.1, "deep_snow": -0.05 } },
     "nb_intensity": { "base": 0.15, "range": [0, 1], "terms": { "wind": 0.6, "gust_now": 0.2 } },
     "nb_woosh": { "base": 0.3, "range": [0, 1], "terms": { "gust_now": 0.4, "wind": 0.2 } },
     "nb_rate": { "base": 0.1, "range": [0.04, 0.3], "terms": { "wind": 0.6, "gust_now": 0.2 } },
-    "nb_tone": { "base": 0.3, "range": [300, 1500], "terms": { "wind": 0.4, "rain_now": 0.2, "night": -0.1 } },
+    "nb_tone": { "base": 0.3, "range": [300, 1500], "terms": { "wind": 0.4, "rain_now": 0.2, "night": -0.1, "river_high": -0.1 } },
 
     "rv_decay": { "base": 0.35, "range": [8, 30], "terms": { "night": 0.3, "still": 0.2, "wind": -0.15, "fog": -0.05 } },
-    "rv_damping": {"base": 0.4, "range": [0.4, 0.9], "terms": {"dew_close": 0.4, "night": 0.25, "moonlight*night": -0.1}},
+    "rv_damping": {"base": 0.4, "range": [0.4, 0.9], "terms": {"dew_close": 0.4, "night": 0.25, "moonlight*night": -0.1, "deep_snow": 0.15}},
     "rv_predelay": { "base": 0.4, "range": [0, 60], "terms": { "fog": -0.4 } },
     "rv_wet": { "base": 0.1, "range": [25, 60], "terms": { "humid": 0.6, "fog": 0.2 } },
-    "cl_send": { "base": 0, "range": [0, 30], "terms": { "rain": 0.4, "wind": 0.4 } },
+    "cl_send": { "base": 0, "range": [0, 30], "terms": { "rain": 0.4, "wind": 0.4, "planes*day": 0.05 } },
+    "cl_density": { "base": 0.4, "range": [0.6, 0.85], "terms": { "cosmic_high": 0.3, "milky_way": 0.2 } },
     "mix_night": { "base": 0, "range": [0, 1], "terms": { "night": 0.7, "deep_night": 0.3 } }
   }
 }
