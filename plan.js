@@ -83,7 +83,10 @@ export function paramVector(spec, base, master) {
   const diff = base.state?.params ?? {};
   for (const p of spec.params) if (Number.isFinite(diff[p.id])) v[p.index] = diff[p.id];
   const index = (id) => spec.params.find((p) => p.id === id).index;
-  if (base.kind === 'cold') { v[index('vo_play')] = 1; v[index('wx_source')] = 4; }
+  // A listener who pressed Start wants sound, whatever the Mac's own Play switch was when it wrote the
+  // state (states from a Mac with Play off carry no vo_play, and the default is off: silent players).
+  v[index('vo_play')] = 1;
+  if (base.kind === 'cold') v[index('wx_source')] = 4;
   v[index('mix_master')] = master;
   return v;
 }

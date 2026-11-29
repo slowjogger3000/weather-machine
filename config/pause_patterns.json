@@ -6,8 +6,11 @@
   "pause_share": [0.2, 0.7],
   "hold_chance": 0.25,
   "skip_chance": 0.15,
-  "sequence_instability": [0.25, 0.5, 0.75],
-  "sequence_renew_loops": 3,
+  "sequence_instability": [0.0, 0.5, 0.75],
+  "sequence_instability_day": [0.0, 0.2, 0.45],
+  "sus_chance": 0.3,
+  "sus_resolve_at": 0.55,
+  "sequence_renew_loops": 1,
 
   "repeats": [4, 20],
   "erode_every": 5,
