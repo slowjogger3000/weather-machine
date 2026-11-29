@@ -70,7 +70,7 @@
   }
 
   var state = { playing: false, status: 'Loading…', error: false, panel: false, snapshot: null };
-  var visual = null, joined = false;
+  var visual = null, joined = false, night = false;
 
   function renderPanel(v) {
     list($('sound'), v.sound, soundRow);
@@ -142,7 +142,7 @@
     else $('panel-open').focus({ preventScroll: true });
   }
 
-  function fit() { if (visual) visual.setOptions({ horizon: window.innerWidth < 900 ? 0.5 : 0.62 }); }
+  function fit() { if (visual) visual.setOptions({ horizon: night || window.innerWidth >= 900 ? 0.62 : 0.5 }); }
 
   // player.js arrives through the loader, so wait for it.
   function join() {
@@ -164,7 +164,14 @@
     if (wm() && wm().playing) state.playing = !!wm().playing();
     if (!document.hidden) render();
   });
-  window.addEventListener('weathermachine:status', function (e) { join(); applyStatus(e.detail); render(); });
+  window.addEventListener('weathermachine:status', function (e) {
+    join();
+    var was = state.playing;
+    applyStatus(e.detail);
+    if (was && !state.playing && sleep.end && !sleep.fading) stopSleep(true);   // paused by hand: the timer goes too
+    if (state.playing && night) lockScreen();
+    render();
+  });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
   $('start').addEventListener('click', function () {
@@ -181,6 +188,120 @@
   $('panel-close').addEventListener('click', function () { setPanel(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.panel) setPanel(false); });
   window.addEventListener('resize', fit);
+
+  // ---- Sleep timer: fades the music out so it is gone at the chosen minute, then pauses.
+  // Temporary on purpose: not remembered, back to off after it runs or on reload.
+  var FADE_MS = 90000;
+  var sleep = { end: 0, fading: false, fadeStart: 0, from: 0, timer: null };
+  function sleepText() {
+    if (!sleep.end) return '';
+    if (sleep.fading) return 'fading out';
+    return Math.max(1, Math.ceil((sleep.end - Date.now()) / 60000)) + ' min left';
+  }
+  function showSleep() {
+    text($('sleep-left'), sleepText());
+    text($('night-sleep'), sleep.end ? 'Sleep: ' + sleepText() : '');
+  }
+  function stopSleep(restore) {
+    clearInterval(sleep.timer);
+    if (sleep.fading && restore && wm()) wm().setVolume(sleep.from);
+    sleep = { end: 0, fading: false, fadeStart: 0, from: 0, timer: null };
+    $('sleep').value = '0';
+    showSleep();
+  }
+  function tickSleep() {
+    var p = wm();
+    if (!p || !sleep.end) return;
+    var now = Date.now();
+    if (!sleep.fading && now >= sleep.end - FADE_MS) {
+      sleep.fading = true;
+      sleep.fadeStart = now;
+      sleep.from = Number(p.volume());
+      clearInterval(sleep.timer);
+      sleep.timer = setInterval(tickSleep, 250);
+    }
+    if (sleep.fading) {
+      var t = (now - sleep.fadeStart) / FADE_MS;
+      if (t >= 1) {
+        var from = sleep.from;
+        Promise.resolve(p.pause()).catch(function () {}).then(function () { p.setVolume(from); });   // the next Start plays at the old volume
+        clearInterval(sleep.timer);
+        sleep = { end: 0, fading: false, fadeStart: 0, from: 0, timer: null };
+        $('sleep').value = '0';
+        unlockScreen();   // the screen may sleep now
+        showSleep();
+        return;
+      }
+      var gain = (1 - t) * (1 - t);   // even to the ear: slow at first, then away
+      p.setVolume(Math.max(-60, sleep.from + 20 * Math.log10(Math.max(gain, 0.001))));
+    }
+    showSleep();
+  }
+  $('sleep').addEventListener('change', function () {
+    var minutes = Number($('sleep').value);
+    stopSleep(true);
+    if (!(minutes > 0)) return;
+    $('sleep').value = String(minutes);
+    sleep.end = Date.now() + minutes * 60000;
+    sleep.timer = setInterval(tickSleep, 1000);
+    var p = wm();
+    if (p && !state.playing) Promise.resolve(p.start()).catch(function () {});   // a timer means: play until then
+    tickSleep();
+  });
+
+  // ---- Night mode: the picture alone, full screen where the browser allows it, the screen kept awake.
+  var wakeLock = null, nightTimer = null, fullscreenByUs = false;
+  function lockScreen() {
+    if (!night || wakeLock || !navigator.wakeLock || document.hidden) return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      wakeLock = l;
+      l.addEventListener('release', function () { wakeLock = null; });
+    }).catch(function () {});
+  }
+  function unlockScreen() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
+  function flashNightBar() {
+    if (!night) return;
+    showSleep();
+    document.body.classList.add('night-show');
+    clearTimeout(nightTimer);
+    nightTimer = setTimeout(function () { document.body.classList.remove('night-show'); }, 4000);
+  }
+  function setNight(on) {
+    if (night === on) return;
+    night = on;
+    if (on && state.panel) setPanel(false);
+    document.body.classList.toggle('night', on);
+    show($('night-bar'), on);
+    fit();
+    var root = document.documentElement;
+    if (on) {
+      var p = wm();
+      if (p && !state.playing) Promise.resolve(p.start()).catch(function () {});
+      var go = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (go) { try { var r = go.call(root); fullscreenByUs = true; if (r && r.catch) r.catch(function () { fullscreenByUs = false; }); } catch (e) { fullscreenByUs = false; } }
+      if (state.playing) lockScreen();
+      flashNightBar();
+    } else {
+      clearTimeout(nightTimer);
+      document.body.classList.remove('night-show');
+      unlockScreen();
+      var inFull = document.fullscreenElement || document.webkitFullscreenElement;
+      var leave = document.exitFullscreen || document.webkitExitFullscreen;
+      if (fullscreenByUs && inFull && leave) { try { var q = leave.call(document); if (q && q.catch) q.catch(function () {}); } catch (e) {} }
+      fullscreenByUs = false;
+      $('night').focus({ preventScroll: true });
+    }
+  }
+  function fullscreenChanged() {
+    if (night && fullscreenByUs && !(document.fullscreenElement || document.webkitFullscreenElement)) { fullscreenByUs = false; setNight(false); }
+  }
+  document.addEventListener('fullscreenchange', fullscreenChanged);
+  document.addEventListener('webkitfullscreenchange', fullscreenChanged);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && night && state.playing) lockScreen(); });
+  document.addEventListener('pointerdown', function (e) { if (night && !e.target.closest('#wm-night-exit')) flashNightBar(); });
+  document.addEventListener('keydown', function (e) { if (night && e.key === 'Escape') setNight(false); else if (night) flashNightBar(); });
+  $('night').addEventListener('click', function () { setNight(true); });
+  $('night-exit').addEventListener('click', function () { setNight(false); });
 
   if (window.WMVisual) { visual = window.WMVisual.create($('sky')); fit(); }
   render();

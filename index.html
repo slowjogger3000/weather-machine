@@ -62,6 +62,21 @@
 
       <div class="actions">
         <button id="wm-start" class="start" type="button" disabled>Start</button>
+        <button id="wm-night" class="icon round" type="button" aria-label="Night mode: the picture alone, full screen" title="Night mode">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        </button>
+        <label class="sleep">
+          <span>Sleep</span>
+          <select id="wm-sleep" aria-label="Fade the music out after">
+            <option value="0">off</option>
+            <option value="10">10 min</option>
+            <option value="20">20 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">60 min</option>
+          </select>
+          <span id="wm-sleep-left" class="mono soft" aria-live="off"></span>
+        </label>
         <label class="volume">
           <span>Volume</span>
           <input id="wm-volume" type="range" min="-40" max="0" step="0.5" value="-6">
@@ -73,6 +88,14 @@
         </button>
       </div>
     </main>
+  </div>
+
+  <!-- Night mode: the picture alone. A tap brings these back for a few seconds. -->
+  <div id="wm-night-bar" class="night-bar" hidden>
+    <span id="wm-night-sleep" class="soft small mono"></span>
+    <button id="wm-night-exit" class="icon round" type="button" aria-label="Leave night mode" title="Leave night mode">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+    </button>
   </div>
 
   <aside id="wm-panel" class="panel" aria-label="What shapes the music" inert>

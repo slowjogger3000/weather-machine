@@ -10,7 +10,7 @@
 
   var NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   var MODES = ['Phrygian', 'Aeolian', 'Dorian', 'Mixolydian', 'Ionian', 'Lydian'];
-  var INK = '#F2EFE8', HALF = 'rgba(242,239,232,0.5)', TRACK = 'rgba(242,239,232,0.16)';
+  var INK = '#C9C3B8', HALF = 'rgba(201,195,184,0.5)', TRACK = 'rgba(201,195,184,0.16)';
 
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
   function fix(v, d) {
@@ -45,8 +45,8 @@
   // Circle of fifths, as in visual.js.
   function hue(n) { return (pc(n) * 7 % 12) * 30; }
   function noteColour(midi) {
-    var h = hue(midi), l = 68 - 9 * Math.max(0, Math.cos((h - 110) * Math.PI / 180));
-    return 'hsl(' + h + ', 80%, ' + l.toFixed(0) + '%)';
+    var h = hue(midi), l = 58 - 9 * Math.max(0, Math.cos((h - 110) * Math.PI / 180));
+    return 'hsl(' + h + ', 62%, ' + l.toFixed(0) + '%)';
   }
 
   var EMPTY = { ready: false, playing: false, paused: true, startLabel: 'Start', status: 'Loading…', headline: 'Bergen', lightLine: '', chordName: '–', chordLine: '',
@@ -177,7 +177,7 @@
       var cur = i === position;
       return { kind: b.kind, current: cur, row: two(i), mark: b.kind === 'chord' ? (b.root || '·') : b.kind === 'hold' ? '···' : '───',
         text: b.kind === 'pause' ? 'pause' : b.chord ? b.chord + (b.kind === 'hold' ? ', held' : '') : b.kind === 'hold' ? 'hold' : 'not played yet',
-        bg: cur ? 'rgba(242,239,232,0.12)' : 'transparent', colour: b.kind === 'pause' ? '#B4B0A6' : INK };
+        bg: cur ? 'rgba(201,195,184,0.12)' : 'transparent', colour: b.kind === 'pause' ? '#87837A' : INK };
     });
     v.phraseFacts = [
       { name: 'Convergence', text: moment ? moment.name + ' · ' + fix((moment.level || 0) * 100, 0) + ' %' : 'none now' },

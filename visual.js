@@ -23,6 +23,7 @@
   'use strict';
 
   var TAU = Math.PI * 2;
+  var WARM = [222, 214, 200];   // highlights: a warm off-white, never pure white
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
@@ -211,7 +212,7 @@
       var viaRight = waxing ? k > 0 : k < 0;
       ctx.fillStyle = rgba([40, 46, 60], a * 0.55);
       ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-      ctx.fillStyle = rgba([236, 232, 220], a);
+      ctx.fillStyle = rgba([196, 190, 176], a * 0.85);
       ctx.beginPath();
       ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, !waxing);
       if (viaRight) ctx.ellipse(x, y, Math.max(0.01, r * Math.abs(k)), r, 0, Math.PI / 2, -Math.PI / 2, true);
@@ -278,7 +279,7 @@
           var tw = 0.72 + 0.28 * Math.sin(t * (0.25 + st.mag * 0.5) + st.ph);
           var sa = starAlpha * tw * (0.35 + 0.65 * (1 - st.mag / Math.max(share, 0.01)));
           var sz = (st.mag < 0.08 ? 1.6 : 1) * scale;
-          ctx.fillStyle = rgba([236, 238, 250], sa);
+          ctx.fillStyle = rgba([206, 208, 222], sa);
           ctx.fillRect(st.x * W, st.y * hz * 0.98, sz, sz);
         }
       }
@@ -288,7 +289,7 @@
         if (age >= 1) { pings.splice(p, 1); continue; }
         var px = pg.x * W, py = hz * (1 - pg.y) * 0.96 + H * 0.03, pc = noteRgb(pg.pc, 0.6, 0.74);
         glow(px, py, (8 + 60 * ease(age)) * scale, pc, 0.5 * (1 - age) * (1 - age) * Math.max(starAlpha, 0.25), true);
-        glow(px, py, 6 * scale, [255, 255, 255], 0.9 * (1 - age));
+        glow(px, py, 6 * scale, WARM, 0.9 * (1 - age));
       }
 
       // Sun and moon.
@@ -303,7 +304,7 @@
       if (P.sun > -1.5) {
         var sunA = ease((P.sun + 1.5) / 3) * (1 - cover * 0.75);
         glow(sunX, sunY, Math.min(W, H) * 0.5, [255, 214, 150], 0.3 * sunA);
-        glow(sunX, sunY, 26 * scale, [255, 240, 208], 0.95 * sunA);
+        glow(sunX, sunY, 26 * scale, [236, 214, 176], 0.8 * sunA);
       }
       if (P.moonEl > -2) {
         var moonX = skyX(wrapHours(sunHour - moonPhase / 15)), moonY = elevY(P.moonEl, hz);
@@ -386,21 +387,21 @@
         var rr = radius * lerp(1.25, 0.78, fy) * (0.82 + 0.18 * vo.level);
         glow(x, y, rr, col, a, chordOpen);
         if (chordWide) glow(x, y, rr * 1.5, col, a * 0.22, true);
-        glow(x, y, 7 * scale, mix(col, [255, 255, 255], 0.6), vo.level * 0.9);
+        glow(x, y, 7 * scale, mix(col, WARM, 0.6), vo.level * 0.9);
         pts.push({ x: x, y: y, col: col, level: vo.level });
       }
       if (P.shimmer > 0.3 && pts.length) {
         var hi = pts[pts.length - 1];
         for (var sh = 0; sh < 14; ++sh) {
           var sp = (t * 0.12 + hash(sh)) % 1, ang = hash(sh + 50) * TAU;
-          glow(hi.x + Math.cos(ang) * sp * 70 * scale, hi.y + Math.sin(ang) * sp * 70 * scale - sp * 30 * scale, 3 * scale, [255, 255, 255], (1 - sp) * 0.5 * P.shimmer * hi.level);
+          glow(hi.x + Math.cos(ang) * sp * 70 * scale, hi.y + Math.sin(ang) * sp * 70 * scale - sp * 30 * scale, 3 * scale, WARM, (1 - sp) * 0.5 * P.shimmer * hi.level);
         }
       }
 
       // Arpeggio: the thread through the notes and the bead that runs along it.
       if (pts.length > 1) {
         ctx.lineWidth = 1;
-        ctx.strokeStyle = rgba([255, 255, 255], (0.08 + 0.3 * P.arp) * chordLevel);
+        ctx.strokeStyle = rgba(WARM, (0.08 + 0.3 * P.arp) * chordLevel);
         ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
         for (var li = 1; li < pts.length; ++li) ctx.lineTo(pts[li].x, pts[li].y);
         ctx.stroke();
@@ -409,7 +410,7 @@
           var i0 = Math.floor(pos), i1 = (i0 + 1) % pts.length, f = ease((pos - i0) * 1.6);
           var bx = lerp(pts[i0].x, pts[i1].x, f), by = lerp(pts[i0].y, pts[i1].y, f);
           var ba = clamp(0.35 + P.arp, 0, 1) * chordLevel;
-          glow(bx, by, 16 * scale, mix(pts[i1].col, [255, 255, 255], 0.5), 0.8 * ba);
+          glow(bx, by, 16 * scale, mix(pts[i1].col, WARM, 0.5), 0.8 * ba);
           glow(pts[i0].x, pts[i0].y, (10 + 26 * (pos - i0)) * scale, pts[i0].col, 0.5 * ba * (1 - (pos - i0)), true);
         }
       }
@@ -426,7 +427,7 @@
       mel.y += (mel.target - mel.y) * (1 - Math.exp(-dt / 0.9));
       var mx = ((t / 80) % 1) * W, my = mel.y * H + Math.sin(t * 0.8) * 3 * scale;
       if (frames % 3 === 0) { mel.trail.push({ x: mx, y: my, born: t, a: mel.alpha }); if (mel.trail.length > 240) mel.trail.shift(); }
-      var melCol = mix([255, 250, 240], noteRgb(keyPc, 0.7, 0.7), 0.3);
+      var melCol = mix([222, 214, 200], noteRgb(keyPc, 0.7, 0.7), 0.3);
       ctx.lineWidth = 1.4 * scale;
       for (var ti = 1; ti < mel.trail.length; ++ti) {
         var p0 = mel.trail[ti - 1], p1 = mel.trail[ti];
@@ -450,7 +451,7 @@
         sk.x = ((sk.x + (vx * sk.sp * dt) / W) % 1 + 1) % 1;
         var sx = sk.x * (W + len * 2) - len, sy = (centre + sk.r * 0.3) * H + Math.sin(t * 0.3 + sk.rank * 9) * 8 * scale;
         var sa2 = streakA * clamp(1 - Math.abs(sk.x - panX) * 0.9, 0.25, 1) * (0.5 + 0.5 * sk.rank);
-        ctx.strokeStyle = rgba([230, 236, 246], sa2);
+        ctx.strokeStyle = rgba([200, 206, 218], sa2);
         ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dirSign * len * sk.len, sy + P.gust * 0.05 * sk.r * scale); ctx.stroke();
       }
 
