@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "about": "The phrase grid and pauses (docs/SPEC.md: Progressions and durations, Pauses and silence). Fractions 0 to 1, times in seconds or minutes as named. Tune by ear.",
+  "about": "The phrase grid and pauses (docs/SPEC.md: Progressions and durations, Pauses and silence). Fractions 0 to 1, times in seconds or minutes as named. Tune by ear. Eirik, 2026-11-29: short patterns (4 to 10 bars, 4 to 8 repeats) with few pause bars; the silence gathers into a rest of long_pause_bars about once a minute (at the end of a pass, day and night), instead of half the bars.",
 
-  "pattern_bars": [6, 16],
-  "pause_share": [0.2, 0.7],
+  "pattern_bars": [4, 10],
+  "pause_share": [0.0, 0.3],
   "hold_chance": 0.25,
   "skip_chance": 0.15,
   "sequence_instability": [0.0, 0.5, 0.75],
@@ -12,9 +12,9 @@
   "sus_resolve_at": 0.55,
   "sequence_renew_loops": 1,
 
-  "repeats": [4, 20],
+  "repeats": [4, 8],
   "erode_every": 5,
-  "erode_max_share": 0.8,
+  "erode_max_share": 0.35,
   "renew_keep_share": 0.5,
   "mood_change": 0.15,
   "sudden_change": 0.4,
@@ -22,20 +22,20 @@
   "breath": [0.2, 0.4],
   "bar_spread": 0.2,
 
-  "long_pause_bars": [8, 16],
-  "long_pause_minutes_between": 180,
-  "long_pause_chance": 0.1,
-  "long_pause_minutes_between_day": 360,
-  "long_pause_chance_day": 0.03,
-  "reentry_attack_seconds": 20,
+  "long_pause_bars": [2, 4],
+  "long_pause_minutes_between": 1,
+  "long_pause_chance": 0.7,
+  "long_pause_minutes_between_day": 1,
+  "long_pause_chance_day": 0.6,
+  "reentry_attack_seconds": 4,
 
   "accelerando_min_group": 1,
-  "ritardando_max_group": 8,
+  "ritardando_max_group": 3,
   "drift_chord_bars": [2, 4],
 
   "loop_chance": 0.25,
   "loop_minutes_between": 30,
   "loop_chords": [2, 3],
-  "loop_repeats": [2, 6],
+  "loop_repeats": [4, 8],
   "loop_pause_bars": [1, 2]
 }

@@ -340,6 +340,15 @@
       place.h += (opts.horizon - place.h) * glide; place.x += (opts.focusX - place.x) * glide;
       place.y += (opts.focusY - place.y) * glide; place.r += (opts.wheel - place.r) * glide;
       var hz = H * clamp(place.h, 0.3, 0.92) - P.tide * 7;
+      // Fully asleep only the ring and its light are drawn: cheap enough for smooth frames on a phone
+      // (Eirik, 2026-11-29: "still choppy in sleep mode"; it ran at 6 frames a second).
+      if (place.s > 0.985) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = rgba([3, 4, 9], 1);
+        ctx.fillRect(0, 0, W, H);
+        sleepLight(dt, 1, W * place.x, opts.focusY > 0 ? H * place.y : hz * 0.52, Math.min(W, hz) * place.r);
+        return;
+      }
       var hzStop = clamp(hz / H, 0.05, 0.95);
       var cover = clamp(P.cloudLow * 0.5 + P.cloudMid * 0.3 + P.cloudHigh * 0.2 + P.fog * 0.3, 0, 1);
       var dayness = ease((P.sun + 6) / 14);
@@ -675,7 +684,7 @@
         }
       }
 
-      // Arpeggio: the thread through the notes and the bead that runs along it.
+      // Arpeggio: the thread through the notes.
       if (pts.length > 1) {
         ctx.lineWidth = shape === 'wheel' ? 1.3 * lineScale : 1;
         ctx.strokeStyle = rgba(SOFT, (shape === 'wheel' ? 0.34 : 0.07 + 0.26 * P.arp) * chordLevel);
@@ -683,14 +692,7 @@
         for (var li = 1; li < pts.length; ++li) ctx.lineTo(pts[li].x, pts[li].y);
         if (shape === 'wheel' && pts.length > 2) { ctx.closePath(); ctx.fillStyle = rgba(mix(keyCol, noteRgb(keyPc, sat, 0.6), 0.7), 0.1 * chordLevel); ctx.fill(); }
         ctx.stroke();
-        if (P.arp > 0.05) {
-          var stepLen = lerp(2.6, 0.9, clamp(P.arp, 0, 1)), pos = (t / stepLen) % pts.length;
-          var i0 = Math.floor(pos), i1 = (i0 + 1) % pts.length, f = ease((pos - i0) * 1.4);
-          var bx = lerp(pts[i0].x, pts[i1].x, f), by = lerp(pts[i0].y, pts[i1].y, f);
-          var ba = clamp(0.35 + P.arp, 0, 1) * chordLevel;
-          glow(bx, by, 14 * scale, mix(pts[i1].col, SOFT, 0.4), 0.6 * ba);
-          glow(pts[i0].x, pts[i0].y, (10 + 26 * (pos - i0)) * scale, pts[i0].col, 0.4 * ba * (1 - (pos - i0)), true);
-        }
+        // (The bead that ran between the notes is gone: Eirik, 2026-11-29.)
       }
 
       // Melody: a line drawn across the window. Nostalgia lets it linger.
@@ -755,13 +757,19 @@
       vg.addColorStop(0, rgba([2, 3, 8], 0)); vg.addColorStop(1, rgba([2, 3, 8], 0.12 + 0.3 * clamp(P.night, 0, 1)));
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 
-      // Sleep: the picture goes down to almost nothing. A thin ring stays, and one soft light on it
-      // that moves one place for each bar of the piece and dims in a rest.
       var asleep = clamp(place.s, 0, 1);
       if (asleep > 0.003) {
         ctx.globalCompositeOperation = 'source-over';
         ctx.fillStyle = rgba([3, 4, 9], asleep * 0.97);
         ctx.fillRect(0, 0, W, H);
+        sleepLight(dt, asleep, wheelX, wheelY, wheelR);
+      }
+    }
+
+    // Sleep: the picture goes down to almost nothing. A thin ring stays, and one soft light on it
+    // that moves one place for each bar of the piece and dims in a rest.
+    function sleepLight(dt, asleep, wheelX, wheelY, wheelR) {
+      {
         var resting = bars.length && barPos >= 0 && bars[barPos] && bars[barPos].kind === 'pause';
         var aim = bars.length && barPos >= 0 ? (barPos + 0.5) / bars.length * TAU - Math.PI / 2 : -0.9;
         place.a += (((aim - place.a + Math.PI) % TAU + TAU) % TAU - Math.PI) * (1 - Math.exp(-dt / 6));
@@ -778,9 +786,8 @@
     function frame(now) {
       raf = requestAnimationFrame(frame);
       if (document.hidden) return;
-      // Fully asleep, the picture is a ring and one slow light: 6 frames a second is enough, and kind to a phone battery.
-      var asleep = place && place.s > 0.98 && opts.sleep > 0.98 && fade <= 0;
-      if (now - last < (asleep ? 160 : interval)) return;
+      // Fully asleep the picture is a ring and one slow light, drawn cheaply at the normal rate so it moves smoothly.
+      if (now - last < interval) return;
       if (last && now - last > 20000) wantCut = true;           // back from the background
       var dt = last ? Math.min(0.25, (now - last) / 1000) : 1 / 30;
       last = now;

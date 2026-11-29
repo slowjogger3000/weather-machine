@@ -64,7 +64,7 @@
   function mode(m) { return el('span', m.on ? 'on' : m.asked ? 'asked' : ''); }
 
   var state = { playing: false, status: 'Loading…', error: false, panel: false, snapshot: null };
-  var visual = null, joined = false;
+  var visual = null, joined = false, wheelAt = { x: 0, y: 0, r: 0 };
 
   function renderPanel(v) {
     list($('sound'), v.sound, soundRow);
@@ -154,6 +154,7 @@
       focusX: skyW / 2 / W, focusY: (top + skyH / 2) / H, wheel: R / Math.min(W, H * horizon), sleep: dimLevel() };
     // Asleep with the text gone, the ring rests in the middle of the window.
     if (sleeping && idle) { look.focusX = 0.5; look.focusY = 0.5; look.wheel = Math.max(48, Math.min(W / 2 - 56, H / 2 - 90, 250)) / Math.min(W, H * horizon); }
+    wheelAt = { x: look.focusX * W, y: look.focusY * H, r: look.wheel * Math.min(W, H * horizon) };
     visual.setOptions(look);
   }
 
@@ -198,6 +199,14 @@
   }
   ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (name) { window.addEventListener(name, wake, { passive: true, capture: true }); });
   document.addEventListener('focusin', wake);
+  // A tap in the middle of the circle hides the text and controls; the next tap anywhere brings them back
+  // (Eirik, 2026-11-29). That tap is swallowed above, so it only shows them.
+  $('sky').addEventListener('click', function (e) {
+    var dx = e.clientX - wheelAt.x, dy = e.clientY - wheelAt.y, reach = Math.max(56, wheelAt.r * 0.6);
+    if (dx * dx + dy * dy > reach * reach || idle || state.panel || !state.playing) return;
+    lastTouch = 0;
+    rest();
+  });
   document.addEventListener('click', function (e) { if (Date.now() - wokeAt < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
 
   // Timer: the last minute fades the volume down, then the music stops and the volume is put back.
