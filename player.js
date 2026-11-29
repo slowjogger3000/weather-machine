@@ -22,6 +22,7 @@ const configs = await Promise.all(configNames.map(async (file) => ({ name: file.
 const masterIndex = spec.params.find((p) => p.id === 'mix_master').index;
 const familyNames = (spec.params.find((p) => p.id === 'ph_family')?.labels ?? '').split('|');
 const chordNames = (() => { try { return JSON.parse(configs.find((c) => c.name === 'chords').text).chords.map((c) => c.name); } catch { return []; } })();
+const calendar = (() => { try { const c = JSON.parse(configs.find((x) => x.name === 'calendar').text); return { seasons: c.seasons.list.map((x) => ({ id: x.id, name: x.name })), days: c.days.map((x) => ({ id: x.id, name: x.name })) }; } catch { return { seasons: [], days: [] }; } })();
 const momentNames = (() => { try { return JSON.parse(configs.find((c) => c.name === 'mapping').text).moments.map((m) => ({ id: m.id, name: m.name })); } catch { return []; } })();
 
 let context = null, node = null, helper = null;
@@ -181,7 +182,7 @@ function onEngine({ data }) {
   if (data.type === 'monitor') {
     if (data.log) events.add(data.log, data.pieceTime);
     const source = { ...sourceInfo(), text: liveText };
-    latest = line?.takenAt ? describe(data, spec, { delayMs: plan.DELAY_MS, source, events, familyNames, chordNames, momentNames, params: line.base.state?.params }) : null;
+    latest = line?.takenAt ? describe(data, spec, { delayMs: plan.DELAY_MS, source, events, familyNames, chordNames, momentNames, calendar, params: line.base.state?.params }) : null;
     if (latest) dispatchEvent(new CustomEvent('weathermachine:update', { detail: latest }));
     const c = data.chord;
     setText('chord', c ? c.name : (line ? '–' : ''));

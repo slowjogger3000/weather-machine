@@ -352,25 +352,27 @@
     "haze": ["air_quality", 1.5, 4],
     "bright_now": ["sun_surprise", 0.3, 1],
     "city": ["traffic", 0.2, 0.9],
-    "tide_high": ["tide", -0.8, 0.8]
+    "tide_high": ["tide", -0.8, 0.8],
+    "solar_max": ["sunspots", 30, 150],
+    "solar_min": ["sunspots", 60, 15]
   },
 
   "outputs": {
     "hm_valence": {"base": 0.42, "range": [0, 1], "terms": {"sun_high": 0.22, "warmth": 0.12, "high_pressure": 0.08, "clear": 0.12, "cloud": -0.1, "rain": -0.1, "fog": -0.08, "night": -0.15, "deep_night": -0.12, "winter": -0.05, "clearing": 0.15, "golden*morning": 0.1}},
     "hm_tension": { "base": 0.15, "range": [0, 1], "terms": { "falling": 0.3, "gusty": 0.2, "thunder": 0.3, "wind": 0.1, "still": -0.05, "rising": -0.05, "civil*morning": 0.12 } },
-    "hm_nostalgia": { "base": 0.28, "range": [0, 1], "terms": { "twilight": 0.15, "blue_hour": 0.2, "golden*evening": 0.1, "waning*night": 0.2, "autumn": 0.15, "rain*still": 0.15, "evening": 0.1, "sun_high": -0.15, "wind": -0.1, "thunder": -0.1 } },
-    "hm_wonder": { "base": 0.15, "range": [0, 1], "terms": { "clearing": 0.7, "aurora_kp*night*clear": 0.7, "frost*clear*morning": 0.4, "snow_fall*night": 0.4, "still*clear*night": 0.1, "civil*evening*clear": 0.15, "moon_up*day*clear": 0.1, "star_field": 0.1 } },
+    "hm_nostalgia": { "base": 0.28, "range": [0, 1], "terms": { "twilight": 0.15, "blue_hour": 0.2, "golden*evening": 0.1, "waning*night": 0.2, "cakca": 0.15, "cakcageassi": 0.1, "rain*still": 0.15, "evening": 0.1, "sun_high": -0.15, "wind": -0.1, "thunder": -0.1 } },
+    "hm_wonder": { "base": 0.15, "range": [0, 1], "terms": { "clearing": 0.7, "aurora_kp*night*clear": 0.7, "frost*clear*morning": 0.4, "snow_fall*night": 0.4, "still*clear*night": 0.1, "civil*evening*clear": 0.15, "moon_up*day*clear": 0.1, "star_field": 0.1, "giddageassi": 0.1, "solar_max": 0.05 } },
 
-    "hm_classical": { "base": 0.3, "range": [0, 1], "terms": { "clearing": 0.3, "spring": 0.15, "day*clear": 0.1 } },
-    "hm_jazz": { "base": 0.25, "range": [0, 1], "terms": { "rain": 0.25, "evening": 0.15, "blue_hour": 0.15, "warmth*humid": 0.15, "autumn": 0.15 } },
-    "hm_folk": { "base": 0.25, "range": [0, 1], "terms": { "winter": 0.2, "morning": 0.15, "night*still": 0.15, "snow_fall": 0.2, "fog": 0.15 } },
+    "hm_classical": { "base": 0.3, "range": [0, 1], "terms": { "clearing": 0.3, "gidda": 0.2, "giddageassi": 0.1, "summer_side": 0.05, "day*clear": 0.1 } },
+    "hm_jazz": { "base": 0.25, "range": [0, 1], "terms": { "rain": 0.25, "evening": 0.15, "blue_hour": 0.15, "warmth*humid": 0.15, "geassi": 0.2, "cakcageassi": 0.15, "cakca": 0.1, "giddageassi": 0.1, "summer_side": 0.05 } },
+    "hm_folk": { "base": 0.25, "range": [0, 1], "terms": { "dalvi": 0.2, "giddadalvi": 0.15, "cakcadalvi": 0.15, "winter_side": 0.1, "morning": 0.15, "night*still": 0.15, "snow_fall": 0.2, "fog": 0.15 } },
 
     "hm_motion": { "base": 0.15, "range": [1, 6], "terms": { "drama": 0.55, "day": 0.25, "weather_speed": 0.4, "night": -0.1 } },
-    "hm_voices": { "base": 0.35, "range": [3, 6], "terms": { "sun_high": 0.4, "night": -0.25, "moonlight*night": 0.25, "cloud": -0.1, "night_key*moon_up": 0.1 } },
-    "hm_centre": {"base": 0.54, "range": [53, 66], "terms": {"sun_high": 0.385, "blue_hour": -0.115}},
+    "hm_voices": { "base": 0.35, "range": [3, 6], "terms": { "sun_high": 0.4, "night": -0.25, "moonlight*night": 0.25, "cloud": -0.1, "night_key*moon_up": 0.1, "geassi": 0.1, "dalvi": -0.1 } },
+    "hm_centre": {"base": 0.54, "range": [53, 66], "terms": {"sun_high": 0.385, "blue_hour": -0.115, "gidda": 0.08, "solar_min": -0.04}},
     "hm_no_third": {"base": 0, "range": [0, 1], "terms": {"fog": 0.6, "frost": 0.3, "deep_night": 0.1, "night*still": 0.1}},
 
-    "ph_stability": { "base": 0.75, "range": [0, 1], "terms": { "falling": -0.45, "gusty": -0.3, "wind": -0.1, "weather_speed": -0.3, "thunder": -0.2, "still": 0.1 } },
+    "ph_stability": { "base": 0.75, "range": [0, 1], "terms": { "falling": -0.45, "gusty": -0.3, "wind": -0.1, "weather_speed": -0.3, "thunder": -0.2, "still": 0.1, "dalvi": 0.1 } },
     "ph_pause": { "base": 0.35, "range": [0, 1], "terms": { "still": 0.15, "night": 0.15, "snow_fall": 0.15, "fog": 0.15, "rain": -0.12, "wind": -0.1, "city*day": -0.1 } },
     "ph_depth": { "base": 0.35, "range": [0, 1], "terms": { "still": 0.2, "night": 0.25, "snow_fall": 0.2, "fog": 0.2, "wind": -0.25, "rain": -0.15, "city*day": -0.15 } },
     "ph_breath": { "base": 0.1, "range": [0, 0.6], "terms": { "night*still": 0.5, "still": 0.1, "wind": -0.1, "thunder": -0.1 } },
@@ -394,7 +396,7 @@
     "ml_feedback": {"base": 0.38, "range": [0.1, 0.75], "terms": {"fog": 0.3, "still*humid": 0.2, "night": 0.1, "wind": -0.25, "gusty": -0.1}},
     "vo_cutoff": {"base": 0.45, "range": [1.5, 3.5], "terms": {"sun_high": 0.2, "bright_now": 0.1, "golden": 0.1, "fog": -0.2, "haze": -0.15, "night": -0.3, "tide_high": 0.05, "deep_night": -0.1}},
     "vo_attack": { "base": 0.2, "range": [5, 20], "terms": { "night": 0.3, "fog": 0.25, "dew_close": 0.15 } },
-    "vo_shimmer_on": {"base": 0, "range": [0, 1], "terms": {"aurora_kp*night*clear": 1, "moonlight*night*clear": 0.4}},
+    "vo_shimmer_on": {"base": 0, "range": [0, 1], "terms": {"aurora_kp*night*clear": 1, "moonlight*night*clear": 0.4, "solar_max*night*clear": 0.3}},
 
     "nb_level": { "base": 0.35, "range": [-36, -16], "terms": { "wind": 0.45, "rain_now": 0.2, "city*day": 0.1, "still": -0.1 } },
     "nb_intensity": { "base": 0.15, "range": [0, 1], "terms": { "wind": 0.6, "gust_now": 0.2 } },

@@ -9,7 +9,8 @@
     "waves": { "url": "https://api.met.no/weatherapi/oceanforecast/2.0/complete?lat=60.30&lon=4.90", "min_minutes": 60, "stale_minutes": 360 },
     "tide": { "url": "https://vannstand.kartverket.no/tideapi.php?tide_request=locationdata&lat=60.398&lon=5.32&datatype=all&refcode=msl&fromtime={from}&totime={to}&interval=10&lang=en&tzone=0&dst=0", "min_minutes": 60, "stale_minutes": 360 },
     "kp": { "url": "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json", "min_minutes": 15, "stale_minutes": 180 },
-    "air": { "url": "https://api.met.no/weatherapi/airqualityforecast/0.1/?lat={lat}&lon={lon}", "min_minutes": 60, "stale_minutes": 360 }
+    "air": { "url": "https://api.met.no/weatherapi/airqualityforecast/0.1/?lat={lat}&lon={lon}", "min_minutes": 60, "stale_minutes": 360 },
+    "sunspots": { "url": "https://services.swpc.noaa.gov/json/solar-cycle/predicted-solar-cycle.json", "min_minutes": 1440, "stale_minutes": 86400 }
   },
   "inputs": {
     "temperature": ["nowcast", "frost", "forecast"],
@@ -35,7 +36,8 @@
     "sea_temp": ["sea"],
     "tide": ["tide"],
     "kp": ["kp"],
-    "air_quality": ["air"]
+    "air_quality": ["air"],
+    "sunspots": ["sunspots"]
   },
   "fallback": { "drift_hours": 6 },
   "season": {

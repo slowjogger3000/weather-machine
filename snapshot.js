@@ -10,12 +10,13 @@ export const BAR_KINDS = ['chord', 'hold', 'pause'];
 export const SOURCES = ['off', 'sliders', 'scenario', 'replay', 'live'];
 const PITCH = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 
-const MOOD_HEADER = 24;
+const MOOD_HEADER = 29;
 const MONITOR = { peakL: 0, peakR: 1, voices: 4, chordKind: 5, chordRoot: 6, keyRoot: 7, mode: 8, stage: 9, barKind: 10, position: 11, length: 12 };
 const MOOD = {
   source: 0, day: 1, hour: 2, modeTarget: 4, brightness: 5, position: 6, light: 7, family: 8, transition: 9,
   leadIn: 10, weatherSpeed: 11, greyDays: 12, rising: 13, baseRoot: 14, keyRoot: 15, droneRoot: 16,
   daySteps: 17, dayLevel: 18, moonLevel: 19, nightKey: 20, starField: 21, moment: 22, momentLevel: 23,
+  season: 24, summerSide: 25, yearFifths: 26, markedDay: 27, markedLevel: 28,
 };
 
 export const pitchName = (pc) => (Number.isInteger(pc) && pc >= 0 ? PITCH[pc % 12] : null);
@@ -53,7 +54,8 @@ export class EventLog {
   push(e) { this.list.push(e); if (this.list.length > this.keep) this.list.shift(); }
 }
 
-// report: the worklet's monitor message. spec: params.json. context: { delayMs, source, events, familyNames, chordNames, momentNames }
+// report: the worklet's monitor message. spec: params.json. context: { delayMs, source, events, familyNames, chordNames, momentNames, calendar }
+// calendar: { seasons: [{ id, name }], days: [{ id, name }] } from config/calendar.json
 export function snapshot(report, spec, context) {
   const m = report.values, mood = report.mood, p = report.pattern;
   const inputs = {};
@@ -128,6 +130,18 @@ export function snapshot(report, spec, context) {
       if (index < 0) return null;
       const m = context.momentNames?.[index];
       return { id: m?.id ?? null, name: m?.name ?? null, level: round(mood[MOOD.momentLevel], 2) };
+    })(),
+    // The calendar (config/calendar.json): the Sámi season, the primstav half, a marked day if one plays.
+    calendar: (() => {
+      const season = context.calendar?.seasons?.[Math.round(mood[MOOD.season])] ?? null;
+      const index = Math.round(mood[MOOD.markedDay]) - 1;
+      const day = index >= 0 ? context.calendar?.days?.[index] : null;
+      return {
+        season: season ? { id: season.id, name: season.name } : null,
+        primstav: mood[MOOD.summerSide] >= 0.5 ? 'summer' : 'winter',
+        yearFifths: Math.round(mood[MOOD.yearFifths]),
+        markedDay: index >= 0 ? { id: day?.id ?? null, name: day?.name ?? null, level: round(mood[MOOD.markedLevel], 2) } : null,
+      };
     })(),
     inputs,
     driven,

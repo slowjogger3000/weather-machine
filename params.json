@@ -180,16 +180,20 @@
     { "index": 173, "id": "wx_sun_peak", "name": "Sun peak today", "group": "Weather", "kind": "continuous", "min": 0, "max": 54, "default": 6.5, "unit": "deg", "labels": "" },
     { "index": 174, "id": "wx_moon_phase", "name": "Moon phase", "group": "Weather", "kind": "continuous", "min": 0, "max": 359, "default": 90, "unit": "deg", "labels": "" },
     { "index": 175, "id": "wx_moon_peak", "name": "Moon peak", "group": "Weather", "kind": "continuous", "min": 0, "max": 60, "default": 30, "unit": "deg", "labels": "" },
-    { "index": 176, "id": "sk_climb", "name": "Day and moon climb", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
-    { "index": 177, "id": "sk_moon", "name": "Moon mode at night", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
-    { "index": 178, "id": "sk_season", "name": "Season sets the root", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
-    { "index": 179, "id": "sk_drone", "name": "Drone root", "group": "Sky", "kind": "stepped", "min": 0, "max": 12, "default": 0, "unit": "", "labels": "Key|C|C#|D|Eb|E|F|F#|G|Ab|A|Bb|B" },
-    { "index": 180, "id": "sk_drone_glide", "name": "Drone move", "group": "Sky", "kind": "continuous", "min": 10, "max": 120, "default": 40, "unit": "s", "labels": "" },
-    { "index": 181, "id": "sk_stars", "name": "Stars", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
-    { "index": 182, "id": "sk_star_level", "name": "Star level", "group": "Sky", "kind": "continuous", "min": -60, "max": 0, "default": -14, "unit": "dB", "labels": "" },
-    { "index": 183, "id": "sk_planets", "name": "Planets", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
-    { "index": 184, "id": "sk_planet_level", "name": "Planet level", "group": "Sky", "kind": "continuous", "min": -60, "max": 0, "default": -14, "unit": "dB", "labels": "" },
-    { "index": 185, "id": "sk_reverb", "name": "Sky reverb send", "group": "Sky", "kind": "continuous", "min": 0, "max": 1, "default": 0.8, "unit": "", "labels": "" }
+    { "index": 176, "id": "wx_sunspots", "name": "Sunspots (smoothed)", "group": "Weather", "kind": "continuous", "min": 0, "max": 300, "default": 100, "unit": "", "labels": "" },
+    { "index": 177, "id": "sk_climb", "name": "Day and moon climb", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 178, "id": "sk_moon", "name": "Moon mode at night", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 179, "id": "sk_season", "name": "Season sets the root", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 180, "id": "sk_drone", "name": "Drone root", "group": "Sky", "kind": "stepped", "min": 0, "max": 12, "default": 0, "unit": "", "labels": "Key|C|C#|D|Eb|E|F|F#|G|Ab|A|Bb|B" },
+    { "index": 181, "id": "sk_drone_glide", "name": "Drone move", "group": "Sky", "kind": "continuous", "min": 10, "max": 120, "default": 40, "unit": "s", "labels": "" },
+    { "index": 182, "id": "sk_stars", "name": "Stars", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 183, "id": "sk_star_level", "name": "Star level", "group": "Sky", "kind": "continuous", "min": -60, "max": 0, "default": -14, "unit": "dB", "labels": "" },
+    { "index": 184, "id": "sk_planets", "name": "Planets", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 185, "id": "sk_planet_level", "name": "Planet level", "group": "Sky", "kind": "continuous", "min": -60, "max": 0, "default": -14, "unit": "dB", "labels": "" },
+    { "index": 186, "id": "sk_reverb", "name": "Sky reverb send", "group": "Sky", "kind": "continuous", "min": 0, "max": 1, "default": 0.8, "unit": "", "labels": "" },
+    { "index": 187, "id": "cal_marked", "name": "Marked days", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 188, "id": "cal_other", "name": "Other calendars", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 189, "id": "cal_metonic", "name": "Metonic year key", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" }
   ],
   "inputs": [
     { "index": 0, "id": "temperature", "name": "Temperature", "unit": "C", "min": -20, "max": 35, "default": 7 },
@@ -223,6 +227,7 @@
     { "index": 28, "id": "day", "name": "Day of year", "unit": "", "min": 1, "max": 366, "default": 335 },
     { "index": 29, "id": "sun_peak", "name": "Sun peak today", "unit": "deg", "min": 0, "max": 54, "default": 6.5 },
     { "index": 30, "id": "moon_phase", "name": "Moon phase", "unit": "deg", "min": 0, "max": 359, "default": 90 },
-    { "index": 31, "id": "moon_peak", "name": "Moon peak", "unit": "deg", "min": 0, "max": 60, "default": 30 }
+    { "index": 31, "id": "moon_peak", "name": "Moon peak", "unit": "deg", "min": 0, "max": 60, "default": 30 },
+    { "index": 32, "id": "sunspots", "name": "Sunspots (smoothed)", "unit": "", "min": 0, "max": 300, "default": 100 }
   ]
 }
