@@ -23,6 +23,15 @@
   'use strict';
 
   var TAU = Math.PI * 2;
+  // A star note's envelope in the engine (engine/Engine.cpp, star voices): a 5 s attack (smoothstep),
+  // held until 7 s, then a 12 s release to -60 dB. The picture follows it, so a star fades with its sound.
+  var STAR_ATTACK = 5, STAR_HOLD = 7, STAR_RELEASE = 12, STAR_FLOOR_DB = -48;
+  function starLevel(age) {
+    if (age < STAR_HOLD) { var a = clamp(age / STAR_ATTACK, 0, 1); return a * a * (3 - 2 * a); }
+    var db = -60 * (age - STAR_HOLD) / STAR_RELEASE;
+    return clamp(1 - db / STAR_FLOOR_DB, 0, 1);   // the glow fades as the sound falls toward silence
+  }
+  var STAR_LIFE = STAR_HOLD - STAR_RELEASE * STAR_FLOOR_DB / 60;   // seconds until the glow is gone
   var WARM = [222, 214, 200];   // highlights: a warm off-white, never pure white
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -285,11 +294,12 @@
       }
       ctx.globalCompositeOperation = 'lighter';
       for (var p = pings.length - 1; p >= 0; --p) {
-        var pg = pings[p], age = (t - pg.born) / 6;
-        if (age >= 1) { pings.splice(p, 1); continue; }
+        var pg = pings[p], secs = t - pg.born;
+        if (secs >= STAR_LIFE) { pings.splice(p, 1); continue; }
+        var lvl = starLevel(secs), grow = ease(secs / STAR_LIFE);
         var px = pg.x * W, py = hz * (1 - pg.y) * 0.96 + H * 0.03, pc = noteRgb(pg.pc, 0.6, 0.74);
-        glow(px, py, (8 + 60 * ease(age)) * scale, pc, 0.5 * (1 - age) * (1 - age) * Math.max(starAlpha, 0.25), true);
-        glow(px, py, 6 * scale, WARM, 0.9 * (1 - age));
+        glow(px, py, (8 + 60 * grow) * scale, pc, 0.5 * lvl * Math.max(starAlpha, 0.25), true);
+        glow(px, py, 6 * scale, WARM, 0.9 * lvl);
       }
 
       // Sun and moon.
