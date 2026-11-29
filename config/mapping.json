@@ -422,7 +422,7 @@
 
     "hm_motion": { "base": 0.15, "range": [1, 6], "terms": { "drama": 0.55, "day": 0.25, "weather_speed": 0.4, "night": -0.1 } },
     "hm_voices": { "base": 0.55, "range": [4, 6], "terms": { "sun_high": 0.4, "night": -0.25, "moonlight*night": 0.25, "cloud": -0.1, "night_key*moon_up": 0.1, "geassi": 0.1, "dalvi": -0.1 } },
-    "hm_centre": {"base": 0.54, "range": [53, 66], "terms": {"sun_high": 0.385, "blue_hour": -0.115, "gidda": 0.08, "solar_min": -0.04, "big_city": 0.01}},
+    "hm_centre": {"base": 0.4, "range": [50, 70], "terms": {"sun_high": 0.5, "evening": -0.1, "blue_hour": -0.1, "gidda": 0.08, "solar_min": -0.04, "big_city": 0.01}},
     "hm_no_third": {"base": 0, "range": [0, 1], "terms": {"fog": 0.6, "frost": 0.3, "deep_night": 0.1, "night*still": 0.1}},
 
     "ph_stability": { "base": 0.75, "range": [0, 1], "terms": { "falling": -0.45, "gusty": -0.3, "wind": -0.1, "weather_speed": -0.3, "thunder": -0.2, "still": 0.1, "dalvi": 0.1, "lightning_near": -0.2, "news_busy": -0.05 } },
@@ -431,10 +431,10 @@
     "ph_breath": { "base": 0.1, "range": [0, 0.6], "terms": { "night*still": 0.5, "still": 0.1, "wind": -0.1, "thunder": -0.1 } },
     "ph_long": { "base": 1, "range": [0, 1], "terms": {} },
 
-    "ar_presence": { "base": 0.55, "range": [0, 1], "terms": { "day": 0.15, "wind": 0.15, "rain_now": 0.15, "night": -0.05 } },
+    "ar_presence": { "base": 0.85, "range": [0, 1], "terms": { "day": 0.15, "wind": 0.15, "rain_now": 0.15, "night": -0.05 } },
     "ar_speed": { "base": 0.45, "range": [0, 1], "terms": { "wind": 0.15, "gust_now": 0.1, "twilight": -0.1, "night": -0.25, "deep_night": -0.1 } },
-    "ml_presence": { "base": 0.55, "range": [0, 1], "terms": { "twilight": 0.2, "clear*day": 0.1, "night": 0, "wind": -0.1 } },
-    "ml_density": { "base": 0.35, "range": [0, 1], "terms": { "day": 0.1, "night": -0.2, "deep_night": -0.1 } },
+    "ml_presence": { "base": 0.8, "range": [0, 1], "terms": { "twilight": 0.2, "clear*day": 0.1, "night": 0, "wind": -0.1 } },
+    "ml_density": { "base": 0.4, "range": [0, 1], "terms": { "day": 0.1, "night": -0.1, "deep_night": -0.05 } },
 
     "vo_swell": { "base": 0.15, "range": [0, 4], "terms": { "gust_now": 0.7, "wind": 0.15, "harbour": 0.08 } },
     "vo_stagger": { "base": 0.05, "range": [0.3, 10], "terms": { "gusty": 0.3, "twilight": 0.1, "night": 0.3, "deep_night": 0.1 } },
@@ -475,8 +475,8 @@
     "rv_damping": {"base": 0.4, "range": [0.4, 0.9], "terms": {"dew_close": 0.4, "night": 0.25, "moonlight*night": -0.1, "deep_snow": 0.15}},
     "rv_predelay": { "base": 0.4, "range": [0, 60], "terms": { "fog": -0.4 } },
     "rv_wet": { "base": 0.1, "range": [25, 75], "terms": { "overcast": 0.5, "humid": 0.6, "fog": 0.2 , "wet_season": 0.15} },
-    "cl_send": { "base": 0, "range": [0, 30], "terms": { "rain": 0.4, "wind": 0.4, "planes*day": 0.05 } },
-    "cl_density": { "base": 0.4, "range": [0.6, 0.85], "terms": { "cosmic_high": 0.3, "milky_way": 0.2 } },
+    "cl_send": { "base": 0, "range": [0, 60], "terms": { "rain": 0.2, "wind": 0.2, "planes": 1.0 } },
+    "cl_density": { "base": 0.4, "range": [0.6, 0.85], "terms": { "cosmic_high": 0.3, "milky_way": 0.2, "planes": 0.3 } },
     "mix_night": { "base": 0, "range": [0, 1], "terms": { "night": 0.7, "deep_night": 0.3 } }
   }
 }
