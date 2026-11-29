@@ -28,6 +28,13 @@ export function chooseJoin(log, P) {
   return base.kind === 'state' ? base : chooseBase(log, P);
 }
 
+// The log without the states this build's engine refused (written by an older build): every player
+// on the same build drops the same ones, so they still agree on a fresh start.
+export function withoutRefused(log, refused) {
+  if (!refused?.size) return log;
+  return { ...log, states: (log.states ?? []).filter((s) => !refused.has(`state:${s?.at}`)) };
+}
+
 // The newest Mac state at or before the player's time P, or a fresh start.
 export function chooseBase(log, P) {
   const states = [...(log.states ?? [])].filter((s) => Number.isFinite(Number(s?.at))).sort((a, b) => Number(a.at) - Number(b.at));

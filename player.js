@@ -82,6 +82,8 @@ async function poll() {
   showLive();
 }
 
+const refused = new Set();   // state keys this build's engine would not load
+
 function now() {
   return plan.playerTime(Date.now(), clockOffset ?? 0);
 }
@@ -91,9 +93,10 @@ function plan_() {
   if (!wanted || !log || !helper?.ready || !node) return;
   const P = now();
   const first = line === null;
-  const base = first ? plan.chooseJoin(log, P) : plan.chooseBase(log, P);
+  const usable = plan.withoutRefused(log, refused);
+  const base = first ? plan.chooseJoin(usable, P) : plan.chooseBase(usable, P);
   if (line?.key === base.key || pending?.key === base.key) return sendInputs();
-  const { atBase, after } = plan.inputTimeline(log, base, spec.inputs);
+  const { atBase, after } = plan.inputTimeline(usable, base, spec.inputs);
   const params = plan.paramVector(spec, base, master());
   const until = plan.switchTime(base, P, first);
   const id = ++jobId;
@@ -107,9 +110,17 @@ function onHelper({ data }) {
   if (!pending || data.id !== pending.id) return;
   const job = pending;
   pending = null;
-  if (data.type === 'failed') return status(`Could not join: ${data.text}`, true);
+  if (data.type === 'failed') {
+    // A state from an older build: leave it out and plan again (a fresh start if no state is left).
+    if (job.base.kind === 'state' && !refused.has(job.base.key)) {
+      refused.add(job.base.key);
+      console.warn(`Weather Machine: state ${job.base.key} refused (${data.text}); planning without it`);
+      return plan_();
+    }
+    return status(`Could not join: ${data.text}`, true);
+  }
   // Timed inputs after the state's time travel with it (the helper may hand back an earlier bar).
-  const { after } = plan.inputTimeline(log, job.base, spec.inputs);
+  const { after } = plan.inputTimeline(plan.withoutRefused(log, refused), job.base, spec.inputs);
   const inputs = after.filter((e) => e.at > data.at).slice(0, 8);
   node.port.postMessage({ type: 'sync', id: data.id, json: data.json, at: data.at, params: job.params, now: job.first, inputs });
   line = { key: job.base.key, base: job.base, handover: data.at, takenAt: null };
@@ -119,7 +130,7 @@ function onHelper({ data }) {
 // Timed inputs after the hand-over go to the audio thread, which takes them at their time.
 function sendInputs() {
   if (!line || !log) return;
-  const { after } = plan.inputTimeline(log, line.base, spec.inputs);
+  const { after } = plan.inputTimeline(plan.withoutRefused(log, refused), line.base, spec.inputs);
   for (const e of after) {
     if (e.at <= line.handover || sentInputs.has(e.at) || sentInputs.size >= 8) continue;
     sentInputs.add(e.at);
