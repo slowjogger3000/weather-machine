@@ -10,7 +10,6 @@
 
   var NOTE = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
   var MODES = ['Phrygian', 'Aeolian', 'Dorian', 'Mixolydian', 'Ionian', 'Lydian'];
-  var INK = '#C9C3B8', HALF = 'rgba(201,195,184,0.5)', TRACK = 'rgba(201,195,184,0.16)';
 
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
   function fix(v, d) {
@@ -36,22 +35,23 @@
   // Bergen's offset from UTC in hours (summer time from the time zone database), at the piece's time.
   function osloOffset(ms, day) {
     try {
-      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(ms));
+      var at = new Date(isNum(ms) ? ms : Date.now());
+      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: 'numeric', hourCycle: 'h23' }).formatToParts(at);
       var h = Number(parts.filter(function (p) { return p.type === 'hour'; })[0].value);
-      return ((h - new Date(ms).getUTCHours()) % 24 + 24) % 24;
+      return ((h - at.getUTCHours()) % 24 + 24) % 24;
     } catch (e) { return day > 88 && day < 299 ? 2 : 1; }
   }
 
   // Circle of fifths, as in visual.js.
   function hue(n) { return (pc(n) * 7 % 12) * 30; }
   function noteColour(midi) {
-    var h = hue(midi), l = 58 - 9 * Math.max(0, Math.cos((h - 110) * Math.PI / 180));
-    return 'hsl(' + h + ', 62%, ' + l.toFixed(0) + '%)';
+    var h = hue(midi), l = 68 - 9 * Math.max(0, Math.cos((h - 110) * Math.PI / 180));
+    return 'hsl(' + h + ', 80%, ' + l.toFixed(0) + '%)';
   }
 
   var EMPTY = { ready: false, playing: false, paused: true, startLabel: 'Start', status: 'Loading…', headline: 'Bergen', lightLine: '', chordName: '–', chordLine: '',
     chordCamelot: '', hasCamelot: false, keyLine: '–', keyCamelot: '', transition: '', hasTransition: false, notes: [], pattern: [], patternLabel: '',
-    weatherLine: '', momentLine: '', shaping: [], liveLabel: '', delayLabel: '', sound: [], mood: [], modes: [], modeNow: '', keyFacts: [], tracker: [], phraseFacts: [],
+    weatherLine: '', momentLine: '', shaping: [], pictures: [], resting: false, liveLabel: '', delayLabel: '', sound: [], mood: [], modes: [], modeNow: '', keyFacts: [], tracker: [], phraseFacts: [],
     inWeather: [], inEarth: [], inSky: [], setHarmony: [], setTone: [], setPhrase: [], setVoices: [], setSpace: [], sourceText: '', sourceFacts: [] };
 
   var SECTIONS = { Chord: 'setHarmony', Harmony: 'setHarmony', Mix: 'setTone', Notes: 'setTone', Tone: 'setTone', Extras: 'setTone', Phrase: 'setPhrase',
@@ -59,6 +59,18 @@
   var PREFIX = { Arp: 1, Melody: 1, Noise: 1, Reverb: 1, Sky: 1, Mix: 1 };
   var EARTH = { wave_height: 1, swell_period: 1, sea_temp: 1, tide: 1, kp: 1, air_quality: 1, traffic: 1 };
   var SKY = { sun: 1, moon: 1, moon_elevation: 1, day: 1, sun_peak: 1, moon_phase: 1, moon_peak: 1 };
+  // What each reading moves in the picture (visual.js).
+  var PICTURE = {
+    temperature: 'A warm or a cold cast over the sky', dew_point: 'Mist on the horizon as it nears the temperature', humidity: 'Wider glows, a halo round sun and moon',
+    pressure: 'Isobars: wide apart when high, tight when low', pressure_trend: 'The isobars spread while it rises, close in while it falls',
+    cloud_low: 'The low veil', cloud_mid: 'The middle veil', cloud_high: 'The high veil', cloud_ahead: 'A bank waiting on the side the wind comes from',
+    fog: 'A pale wash, thickest at the horizon', precip: 'Rain strokes', rain_rate: 'Rings where drops land on the sea', thunder: 'Slow swells of light inside the cloud',
+    wind: 'The speed of the streaks', gust: 'Their length, and surges', wind_dir: 'Which way they travel', lux: 'The exposure of the whole sky', uv: 'Slow rays round the sun',
+    wave_height: 'The height of the sea lines', swell_period: 'Their length and pace', sea_temp: 'The colour of the sea', tide: 'The waterline',
+    kp: 'Aurora on a dark, clear sky', air_quality: 'Haze and drifting motes', traffic: 'Warm lights along the far shore',
+    sun: 'The sun', sun_peak: 'The dotted path the sun takes today', moon: 'The glow of the moon', moon_elevation: 'The moon',
+    moon_phase: 'The shape of the moon', moon_peak: 'The dotted path the moon takes', day: 'The star field turns with the day and the hour'
+  };
 
   function view(s, o) {
     o = o || {};
@@ -80,6 +92,10 @@
       : 'sun ' + fix(-sunEl, 0) + '° below the horizon';
 
     var chord = now.chord, position = isNum(bar.position) ? bar.position : 0;
+    // A rest is part of the piece. Say so, and say when the next chord comes.
+    var ahead = 0, pat = s.pattern || [];
+    for (var step = 1; step <= pat.length; ++step) { if (pat[(position + step) % pat.length].kind !== 'pause') { ahead = step; break; } }
+    var restLine = 'A silence in the piece' + (ahead === 1 ? ' · the next chord comes in the next bar' : ahead > 1 ? ' · the next chord comes in ' + ahead + ' bars' : '');
     var rain = Math.max(iv('precip') || 0, iv('rain_rate') || 0), wind = iv('wind'), cloudLow = iv('cloud_low');
     var nightly = phase === 'night' || phase === 'deep night';
 
@@ -96,20 +112,21 @@
     say(sky.nightKey, 'The night key is on: the relative minor, following the moon.');
     say(cloudLow >= 60 && light.modeTarget, 'Low cloud at ' + fix(cloudLow, 0) + ' % darkens the mode towards ' + light.modeTarget + '.');
     say(cloudLow < 20 && sunEl > 0 && light.modeTarget, 'Clear sun brightens the mode towards ' + light.modeTarget + '.');
-    say(wind < 3 && nightly, 'Still air and night stretch the pauses and the reverb.');
-    say(wind < 3 && !nightly, 'Still air lengthens the pauses.');
+    say(wind < 3 && nightly, 'Still air and night stretch the rests and the reverb.');
+    say(wind < 3 && !nightly, 'Still air lengthens the rests.');
     say(sky.starField > 0.1, 'Stars play single high notes on the clear sky.');
     say(iv('humidity') >= 85, 'Humidity at ' + fix(iv('humidity'), 0) + ' % wets the reverb.');
 
     var v = {
-      ready: true, playing: playing, paused: !playing, startLabel: playing ? 'Pause' : 'Start',
+      ready: true, playing: playing, paused: !playing, startLabel: playing ? 'Stop' : 'Start',
       status: o.status || (playing ? 'Playing' : 'Press Start to listen.'),
       sample: s.sample || '',
       headline: 'Bergen · ' + clock,
-      momentLine: moment ? moment.name : '',
       lightLine: cap(phase) + (phase ? ' · ' : '') + skyLine,
-      chordName: chord ? chord.name : 'Pause',
-      chordLine: chord ? (chord.kind || '') + (bar.kind === 'hold' ? ', held' : '') : 'Silence · bar ' + (position + 1) + ' of ' + (bar.patternLength || '–'),
+      momentLine: moment ? moment.name : '',
+      resting: !chord,
+      chordName: chord ? chord.name : 'Rest',
+      chordLine: chord ? (chord.kind || '') + (bar.kind === 'hold' ? ', held' : '') : restLine,
       chordCamelot: chord && chord.camelot ? chord.camelot : '',
       hasCamelot: !!(chord && chord.camelot),
       keyLine: (key.root || '–') + (key.mode ? ' ' + key.mode : ''),
@@ -118,7 +135,7 @@
       hasTransition: !!(key.transition && key.transition !== 'none'),
       notes: (now.notes || []).map(function (n) { return { name: n.name, colour: noteColour(n.midi) }; }),
       pattern: (s.pattern || []).map(function (b, i) {
-        return { kind: b.kind, current: i === position, bg: b.kind === 'chord' ? INK : b.kind === 'hold' ? HALF : TRACK, h: i === position ? '12px' : '4px' };
+        return { kind: b.kind, current: i === position };
       }),
       patternLabel: (bar.family || 'Pattern') + ' · bar ' + (position + 1) + ' of ' + (bar.patternLength || '–') + ' · repeat ' + ((bar.repeat || 0) + 1) + ' of ' + (bar.repeats || '–'),
       weatherLine: [fix(iv('temperature'), 0) + ' °C', 'wind ' + fix(wind, 0) + ' m/s from ' + compass(iv('wind_dir')), 'low cloud ' + fix(cloudLow, 0) + ' %',
@@ -130,20 +147,20 @@
 
     // Sound: the parts you hear, how they show in the picture, and what drives them now.
     v.sound = [
-      { title: 'Chord', value: (chord ? chord.name : 'pause') + ' · ' + (now.voices || 0) + ' voices', pct: pct((dv('hm_voices') - 3) / 3),
-        picture: 'One glow per note. Colour follows the circle of fifths, height follows pitch. Chords without a third are rings.',
+      { title: 'Chord', value: (chord ? chord.name : 'rest') + ' · ' + (now.voices || 0) + ' voices', pct: pct((dv('hm_voices') - 3) / 3),
+        picture: 'The figure its notes make on the circle of fifths, one light per note. Chords without a third glow as rings.',
         driver: 'Sun at ' + fix(sunEl, 0) + '° and low cloud at ' + fix(cloudLow, 0) + ' % set the mode' + (key.mode ? ': ' + key.mode : '') + '. Attack ' + auto(dv('vo_attack')) + ' s.' },
       { title: 'Melody', value: 'presence ' + fix(dv('ml_presence'), 2) + ' · density ' + fix(dv('ml_density'), 2), pct: pct(dv('ml_presence')),
         picture: 'The line drawn across the window.', driver: 'Comes and goes with day, wind and twilight: ' + (phase || 'now') + ', wind ' + fix(wind, 0) + ' m/s.' },
       { title: 'Arpeggio', value: 'presence ' + fix(dv('ar_presence'), 2), pct: pct(dv('ar_presence')),
-        picture: 'The bead running along the thread between the notes.', driver: 'Comes and goes with day, wind and twilight.' },
+        picture: 'The bead running round the chord figure.', driver: 'Comes and goes with day, wind and twilight.' },
       { title: 'Noise', value: auto(dv('nb_level')) + ' dB · tone ' + auto(dv('nb_tone')) + ' Hz', pct: pct(dv('nb_intensity')),
         picture: 'Wind streaks: speed from wind, length from gusts, height from the tone, pulse from the woosh.',
         driver: 'Wind ' + fix(wind, 1) + ' m/s, gusts ' + fix(iv('gust'), 1) + ' m/s, rain ' + fix(rain, 1) + ' mm/h.' },
       { title: 'Reverb', value: 'decay ' + auto(dv('rv_decay')) + ' s · wet ' + fix(dv('rv_wet'), 0) + ' %', pct: pct(dv('rv_wet') / 100),
         picture: 'How long a glow lingers after its note ends.', driver: 'Humidity at ' + fix(iv('humidity'), 0) + ' %. Still air and night lengthen it.' },
-      { title: 'Pauses', value: 'share ' + fix(dv('ph_pause'), 2) + ' · depth ' + fix(dv('ph_depth'), 2), pct: pct(dv('ph_pause')),
-        picture: 'Stillness: the glows fade and the sky holds.', driver: 'Wind ' + fix(wind, 1) + ' m/s, ' + (phase || 'now') + '. Still air and night bring longer, deeper pauses.' },
+      { title: 'Rests', value: 'share ' + fix(dv('ph_pause'), 2) + ' · depth ' + fix(dv('ph_depth'), 2), pct: pct(dv('ph_pause')),
+        picture: 'Stillness: the figure fades and the sky dims a little. The dotted arcs in the ring are rests.', driver: 'Wind ' + fix(wind, 1) + ' m/s, ' + (phase || 'now') + '. Still air and night bring longer, deeper rests.' },
       { title: 'Stars and planets', value: 'star field ' + fix(sky.starField, 2), pct: pct(sky.starField),
         picture: 'Points of light. A star that plays a note opens a slow ring.', driver: 'They play on clear nights. Pitch from height, left and right from direction.' }
     ];
@@ -156,7 +173,7 @@
     ];
 
     v.modeNow = key.mode || '–';
-    v.modes = MODES.map(function (m) { return { name: m, on: m === key.mode, asked: m === light.modeTarget, bg: m === key.mode ? INK : m === light.modeTarget ? HALF : TRACK }; });
+    v.modes = MODES.map(function (m) { return { name: m, on: m === key.mode, asked: m === light.modeTarget }; });
     v.keyFacts = [
       { name: 'Key', text: v.keyLine + (key.camelot ? ' · ' + key.camelot : '') },
       { name: 'Mode the weather asks for', text: (light.modeTarget || '–') + ' · brightness ' + fix(light.brightness, 2) + ' of 5' },
@@ -176,22 +193,22 @@
     v.tracker = (s.pattern || []).map(function (b, i) {
       var cur = i === position;
       return { kind: b.kind, current: cur, row: two(i), mark: b.kind === 'chord' ? (b.root || '·') : b.kind === 'hold' ? '···' : '───',
-        text: b.kind === 'pause' ? 'pause' : b.chord ? b.chord + (b.kind === 'hold' ? ', held' : '') : b.kind === 'hold' ? 'hold' : 'not played yet',
-        bg: cur ? 'rgba(201,195,184,0.12)' : 'transparent', colour: b.kind === 'pause' ? '#87837A' : INK };
+        text: b.kind === 'pause' ? 'rest' : b.chord ? b.chord + (b.kind === 'hold' ? ', held' : '') : b.kind === 'hold' ? 'hold' : 'not played yet' };
     });
     v.phraseFacts = [
-      { name: 'Convergence', text: moment ? moment.name + ' · ' + fix((moment.level || 0) * 100, 0) + ' %' : 'none now' },
       { name: 'Pattern family', text: bar.family || '–' },
       { name: 'Bar', text: (position + 1) + ' of ' + (bar.patternLength || '–') + ' · ' + (bar.kind || '–') },
       { name: 'Repeat', text: ((bar.repeat || 0) + 1) + ' of ' + (bar.repeats || '–') },
       { name: 'Bar length', text: auto(bar.seconds) + ' s' },
       { name: 'Chords in the sequence', text: auto(bar.sequenceLength) },
-      { name: 'Long pause', text: yes(bar.longPause) }
+      { name: 'Long rest', text: yes(bar.longPause) },
+      { name: 'Convergence', text: moment ? moment.name + ' · ' + fix((moment.level || 0) * 100, 0) + ' %' : 'none now' }
     ];
 
-    v.inWeather = []; v.inEarth = []; v.inSky = [];
+    v.inWeather = []; v.inEarth = []; v.inSky = []; v.pictures = [];
     for (var id in inp) {
       var r = inp[id];
+      if (PICTURE[id]) v.pictures.push({ name: r.name, text: PICTURE[id] });
       (EARTH[id] ? v.inEarth : SKY[id] ? v.inSky : v.inWeather).push({ name: r.name, text: auto(r.value), unit: unit(r.unit), pct: pct(r.share), origin: origins[id] || '' });
     }
 

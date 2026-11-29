@@ -20,6 +20,9 @@
   },
   "primstav": { "summer": "04-14", "winter": "10-14", "prepare_hours": 12 },
   "days": [
+    {"id": "birthday_1219", "name": "Birthday", "date": "12-19", "from": "00:00", "to": "24:00", "fade_minutes": 120, "add": {"hm_valence": 0.1, "hm_wonder": 0.1, "ml_flourish": 0.15, "ar_presence": 0.1}},
+    {"id": "birthday_0305", "name": "Birthday", "date": "03-05", "from": "00:00", "to": "24:00", "fade_minutes": 120, "add": {"hm_valence": 0.12, "hm_wonder": 0.08, "ml_flourish": 0.15, "ar_presence": 0.15}},
+    {"id": "birthday_0817", "name": "Birthday", "date": "08-17", "from": "00:00", "to": "24:00", "fade_minutes": 120, "add": {"hm_valence": 0.1, "hm_nostalgia": 0.08, "ml_flourish": 0.15, "ml_presence": 0.1}},
     { "id": "nyttarsdag", "name": "Nyttårsdag", "date": "01-01", "from": "sunrise", "to": "sunset", "fade_minutes": 60, "add": { "hm_wonder": 0.2, "hm_valence": 0.05 } },
     { "id": "christmas_palette", "name": "Christmas palette", "date": "12-22", "until": "01-13", "fade_in_days": 1.5, "fade_out_days": 7, "from": "00:00", "to": "24:00", "fade_minutes": 0, "add": { "hm_folk": 0.15, "hm_nostalgia": 0.1, "hm_valence": 0.05 } },
     { "id": "eldbjorgdagen", "name": "Eldbjørgdagen", "date": "01-07", "from": "sunset", "to": "24:00", "fade_minutes": 60, "add": { "hm_centre": -2, "hm_valence": 0.05, "vo_cutoff": -0.3 } },
