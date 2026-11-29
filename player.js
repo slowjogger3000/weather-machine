@@ -47,6 +47,18 @@ function status(text, isError = false) {
   dispatchEvent(new CustomEvent('weathermachine:status', { detail: statusNow }));
 }
 
+// This listener's own engine settings, kept over the Mac's: the gong strikes early by the player's
+// delay so it sounds on the true hour, and sleep mode makes it faint and far away.
+const local = new Map();
+function setLocal(id, value) {
+  const p = spec.params.find((q) => q.id === id);
+  if (!p) return;
+  local.set(p.index, value);
+  node?.port.postMessage({ type: 'local', index: p.index, value });
+}
+setLocal('gg_offset_s', plan.DELAY_MS / 1000);
+function setSleep(on) { setLocal('gg_sleep', on ? 1 : 0); }
+
 function master() {
   return volumeDb;
 }
@@ -236,6 +248,7 @@ async function start() {
   });
   node.port.onmessage = onEngine;
   node.port.postMessage({ type: 'master', value: master() });
+  for (const [index, value] of local) node.port.postMessage({ type: 'local', index, value });
   node.connect(context.destination);
   analyser = context.createAnalyser();   // a tap for visualizers; it does not change the sound
   analyser.fftSize = 2048;
@@ -278,6 +291,7 @@ globalThis.weatherMachine = {
   toggle: () => play(!wanted),
   playing: () => wanted,
   setVolume,                        // dB, -60 to 0
+  setSleep,                         // true: sleep mode (the hourly gong very faint and far)
   volume: () => volumeDb,
   snapshot: () => latest,           // null until the first state is playing
   analyser: () => analyser,         // AnalyserNode, null until Start

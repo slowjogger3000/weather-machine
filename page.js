@@ -200,10 +200,13 @@
     var left = Math.max(0, sleepEnd - Date.now());
     return 'Timer ' + (left < 60000 ? Math.ceil(left / 1000) + ' s' : Math.ceil(left / 60000) + ' min');
   }
+  // Sleep mode (night mode or the timer running): the hourly gong very faint and distant (Eirik).
+  function sleepMode() { var p = wm(); if (p && p.setSleep) p.setSleep(night || sleepStep >= 0); }
   function sleepClear() {
     if (sleepFrom !== null && wm()) wm().setVolume(sliderDb());
     sleepStep = -1; sleepFrom = null;
     text($('sleep'), sleepLabel());
+    sleepMode();
   }
   function sleepTick() {
     if (sleepStep < 0) return;
@@ -223,6 +226,7 @@
     sleepClear();
     if (next < sleepSteps.length) { sleepStep = next; sleepEnd = Date.now() + sleepSteps[next] * 60000; }
     text($('sleep'), sleepLabel());
+    sleepMode();
   });
 
   // Night: the picture alone, full screen where the browser allows it (not on iPhone), the screen kept awake
@@ -246,6 +250,7 @@
   function setNight(on) {
     if (night === on) return;
     night = on;
+    sleepMode();
     if (on && state.panel) setPanel(false);
     if (on) { idle = false; document.body.classList.remove('idle'); }
     document.body.classList.toggle('night', on);

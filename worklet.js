@@ -38,6 +38,7 @@ class WeatherMachineProcessor extends AudioWorkletProcessor {
     this.ints = new Int32Array(memory, w.wmw_ints(), 16);
     this.master = null;   // the listener's volume, kept over every state's own
     this.masterIndex = options.processorOptions.masterIndex ?? 0;
+    this.local = new Map();   // this listener's own settings (gong offset, sleep mode): kept over the Mac's params
     this.pendingSync = null;
     this.chordKey = '';
     this.chord = null;
@@ -50,6 +51,7 @@ class WeatherMachineProcessor extends AudioWorkletProcessor {
     this.port.onmessage = ({ data }) => {
       if (data.type === 'params') this.setParams(data.values);
       else if (data.type === 'master') { this.master = data.value; this.params[this.masterIndex] = data.value; }
+      else if (data.type === 'local') { this.local.set(data.index, data.value); this.params[data.index] = data.value; }
       else if (data.type === 'sync') this.pendingSync = data;
       else if (data.type === 'inputs') {
         this.inputs.set(data.values);
@@ -61,6 +63,7 @@ class WeatherMachineProcessor extends AudioWorkletProcessor {
   setParams(values) {
     this.params.set(values);
     if (this.master !== null) this.params[this.masterIndex] = this.master;
+    for (const [index, value] of this.local) this.params[index] = value;
   }
 
   // A state from the player's helper: taken at its time (or now), then run on to this engine's own

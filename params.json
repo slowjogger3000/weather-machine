@@ -162,7 +162,7 @@
     { "index": 155, "id": "wx_source", "name": "Source", "group": "Weather", "kind": "stepped", "min": 0, "max": 4, "default": 0, "unit": "", "labels": "Off|Sliders|Scenario|Replay|Live" },
     { "index": 156, "id": "wx_scenario", "name": "Scenario", "group": "Weather", "kind": "stepped", "min": 0, "max": 15, "default": 0, "unit": "", "labels": "Calm day|Sudden front|Slow clearing|Fog morning|Aurora night|Autumn storm|Midsummer|Midwinter day|Equinox day|Midsummer day|Rush hour|Cruise ship|ISS pass|Earth events|Solar eclipse|Deep space night" },
     { "index": 157, "id": "wx_speed", "name": "Time speed", "group": "Weather", "kind": "stepped", "min": 0, "max": 4, "default": 0, "unit": "", "labels": "x1|x10|x60|x360|x1440" },
-    { "index": 158, "id": "wx_start", "name": "Start hour", "group": "Weather", "kind": "continuous", "min": 0, "max": 23.75, "default": 0, "unit": "h", "labels": "" },
+    { "index": 158, "id": "wx_start", "name": "Start hour", "group": "Weather", "kind": "continuous", "min": 0, "max": 23.99, "default": 0, "unit": "h", "labels": "" },
     { "index": 159, "id": "wx_temperature", "name": "Temperature", "group": "Weather", "kind": "continuous", "min": -20, "max": 35, "default": 7, "unit": "C", "labels": "" },
     { "index": 160, "id": "wx_dew_point", "name": "Dew point", "group": "Weather", "kind": "continuous", "min": -25, "max": 25, "default": 4, "unit": "C", "labels": "" },
     { "index": 161, "id": "wx_humidity", "name": "Humidity", "group": "Weather", "kind": "continuous", "min": 20, "max": 100, "default": 80, "unit": "%", "labels": "" },
@@ -259,7 +259,13 @@
     { "index": 252, "id": "ev_fire_burst", "name": "Fire: gamma-ray burst", "group": "Space", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
     { "index": 253, "id": "ev_fire_wave", "name": "Fire: gravitational wave", "group": "Space", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
     { "index": 254, "id": "wk_on", "name": "Wake sequence", "group": "Wake", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
-    { "index": 255, "id": "wk_level", "name": "Wake level", "group": "Wake", "kind": "continuous", "min": 0, "max": 2, "default": 0, "unit": "", "labels": "" }
+    { "index": 255, "id": "wk_level", "name": "Wake level", "group": "Wake", "kind": "continuous", "min": 0, "max": 2, "default": 0, "unit": "", "labels": "" },
+    { "index": 256, "id": "gg_on", "name": "Hourly gong", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 257, "id": "gg_level", "name": "Gong level", "group": "Sky", "kind": "continuous", "min": -40, "max": 12, "default": 6, "unit": "dB", "labels": "" },
+    { "index": 258, "id": "gg_distance", "name": "Gong distance", "group": "Sky", "kind": "continuous", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
+    { "index": 259, "id": "gg_bright_hour", "name": "Gong brightest at", "group": "Sky", "kind": "stepped", "min": 0, "max": 23, "default": 13, "unit": "h", "labels": "" },
+    { "index": 260, "id": "gg_sleep", "name": "Gong in sleep mode", "group": "Sky", "kind": "toggle", "min": 0, "max": 1, "default": 0, "unit": "", "labels": "" },
+    { "index": 261, "id": "gg_offset_s", "name": "Gong ahead by", "group": "Sky", "kind": "continuous", "min": 0, "max": 600, "default": 0, "unit": "s", "labels": "" }
   ],
   "inputs": [
     { "index": 0, "id": "temperature", "name": "Temperature", "unit": "C", "min": -20, "max": 35, "default": 7 },
