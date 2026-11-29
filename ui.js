@@ -32,15 +32,6 @@
   function lower(s) { return s ? s.charAt(0).toLowerCase() + s.slice(1) : ''; }
   function two(n) { return (n < 10 ? '0' : '') + n; }
   function yes(b) { return b ? 'yes' : 'no'; }
-  // Bergen's offset from UTC in hours (summer time from the time zone database), at the piece's time.
-  function osloOffset(ms, day) {
-    try {
-      var at = new Date(isNum(ms) ? ms : Date.now());
-      var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Oslo', hour: 'numeric', hourCycle: 'h23' }).formatToParts(at);
-      var h = Number(parts.filter(function (p) { return p.type === 'hour'; })[0].value);
-      return ((h - at.getUTCHours()) % 24 + 24) % 24;
-    } catch (e) { return day > 88 && day < 299 ? 2 : 1; }
-  }
 
   // Circle of fifths, as in visual.js.
   function hue(n) { return (pc(n) * 7 % 12) * 30; }
@@ -82,9 +73,6 @@
     function iv(id) { return inp[id] && isNum(inp[id].value) ? inp[id].value : NaN; }
     function dv(id) { return drv[id] && isNum(drv[id].value) ? drv[id].value : NaN; }
 
-    var day = isNum(time.dayOfYear) ? time.dayOfYear : 1;
-    var local = ((isNum(time.hourUtc) ? time.hourUtc : 0) + osloOffset(time.piece, day)) % 24;
-    var clock = two(Math.floor(local)) + ':' + two(Math.floor((local % 1) * 60));
     var phase = light.phase || '';
     var sunEl = sky.sunElevation, moonEl = sky.moonElevation;
     var skyLine = sunEl > -1 ? 'sun ' + fix(sunEl, 0) + '° up'
@@ -121,7 +109,7 @@
       ready: true, playing: playing, paused: !playing, startLabel: playing ? 'Stop' : 'Start',
       status: o.status || (playing ? 'Playing' : 'Press Start to listen.'),
       sample: s.sample || '',
-      headline: 'Bergen · ' + clock,
+      headline: 'Bergen',
       lightLine: cap(phase) + (phase ? ' · ' : '') + skyLine,
       momentLine: moment ? moment.name : '',
       resting: !chord,

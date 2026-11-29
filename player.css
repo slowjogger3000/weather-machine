@@ -108,7 +108,7 @@ body.night.night-show { cursor: auto; }
 }
 body.night-show .night-bar { opacity: 1; pointer-events: auto; }
 
-/* What shapes the music: a panel from the right. On a phone it covers the window, from 900 px it is a rail. */
+/* Data: a panel from the right. On a phone it covers the window, from 900 px it is a rail. */
 .panel {
   position: fixed; top: 0; right: 0; bottom: 0; width: min(100%, var(--rail));
   display: flex; flex-direction: column;

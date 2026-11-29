@@ -44,9 +44,9 @@
         <button id="wm-start" class="text" type="button" disabled>Start</button>
         <!-- data-minutes: the sleep timer's steps. Each press moves to the next; after the last it is off again. -->
         <!-- Night: the picture alone, full screen where the browser allows it, the screen kept awake. -->
-        <button id="wm-night" class="text night-button" type="button" aria-label="Night: the picture alone, full screen"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>Night</span></button>
-        <button id="wm-sleep" class="text" type="button" data-minutes="10,20,30,45,60">Sleep off</button>
-        <button id="wm-panel-open" class="text" type="button" aria-label="Data: what shapes the music" aria-expanded="false" aria-controls="wm-panel">Data</button>
+        <button id="wm-night" class="text night-button" type="button" aria-label="Sleep: the picture alone, full screen"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>Sleep</span></button>
+        <button id="wm-sleep" class="text" type="button" data-minutes="10,20,30,45,60">Timer off</button>
+        <button id="wm-panel-open" class="text" type="button" aria-label="Data" aria-expanded="false" aria-controls="wm-panel">Data</button>
       </div>
       <label class="volume">
         <span>Vol</span>
@@ -59,15 +59,25 @@
   <!-- Night mode: a tap brings this back for a few seconds. -->
   <div id="wm-night-bar" class="night-bar" hidden>
     <span id="wm-night-sleep" class="soft small"></span>
-    <button id="wm-night-exit" class="text night-button" type="button"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>Leave night</span></button>
+    <button id="wm-night-exit" class="text night-button" type="button"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>Leave sleep</span></button>
   </div>
 
-  <aside id="wm-panel" class="panel" aria-label="What shapes the music" inert>
+  <aside id="wm-panel" class="panel" aria-label="Data" inert>
     <div class="panel-head">
-      <h2>What shapes the music</h2>
+      <h2>Data</h2>
       <button id="wm-panel-close" class="text" type="button">Close</button>
     </div>
     <div class="panel-body">
+      <section>
+        <h3>Data in</h3>
+        <p class="soft">Every input. The line under each value shows where it sits in its range.</p>
+        <h4>Weather</h4>
+        <div id="wm-in-weather" class="grid"></div>
+        <h4>Sea, earth and city</h4>
+        <div id="wm-in-earth" class="grid"></div>
+        <h4>Sun, moon and calendar</h4>
+        <div id="wm-in-sky" class="grid"></div>
+      </section>
       <section>
         <h3>Sound</h3>
         <p class="soft">Each part of the music, what drives it now, and how it shows in the picture.</p>
@@ -92,16 +102,6 @@
         <p class="soft">Each bar holds a chord, a hold or a rest. The pattern repeats until the weather changes the rhythm.</p>
         <div id="wm-tracker" class="tracker"></div>
         <div id="wm-phrase-facts"></div>
-      </section>
-      <section>
-        <h3>Data in</h3>
-        <p class="soft">Every input. The line under each value shows where it sits in its range.</p>
-        <h4>Weather</h4>
-        <div id="wm-in-weather" class="grid"></div>
-        <h4>Sea, earth and city</h4>
-        <div id="wm-in-earth" class="grid"></div>
-        <h4>Sun, moon and calendar</h4>
-        <div id="wm-in-sky" class="grid"></div>
       </section>
       <section>
         <h3>In the picture</h3>

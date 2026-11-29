@@ -196,9 +196,9 @@
   var sleepStep = -1, sleepEnd = 0, sleepFrom = null;
   function sliderDb() { return Number($('volume').value); }
   function sleepLabel() {
-    if (sleepStep < 0) return 'Sleep off';
+    if (sleepStep < 0) return 'Timer off';
     var left = Math.max(0, sleepEnd - Date.now());
-    return 'Sleep ' + (left < 60000 ? Math.ceil(left / 1000) + ' s' : Math.ceil(left / 60000) + ' min');
+    return 'Timer ' + (left < 60000 ? Math.ceil(left / 1000) + ' s' : Math.ceil(left / 60000) + ' min');
   }
   function sleepClear() {
     if (sleepFrom !== null && wm()) wm().setVolume(sliderDb());

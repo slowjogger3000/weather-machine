@@ -425,8 +425,8 @@
     "hm_no_third": {"base": 0, "range": [0, 1], "terms": {"fog": 0.6, "frost": 0.3, "deep_night": 0.1, "night*still": 0.1}},
 
     "ph_stability": { "base": 0.75, "range": [0, 1], "terms": { "falling": -0.45, "gusty": -0.3, "wind": -0.1, "weather_speed": -0.3, "thunder": -0.2, "still": 0.1, "dalvi": 0.1, "lightning_near": -0.2, "news_busy": -0.05 } },
-    "ph_pause": { "base": 0.35, "range": [0, 1], "terms": { "still": 0.15, "night": 0.15, "snow_fall": 0.15, "fog": 0.15, "rain": -0.12, "wind": -0.1, "city*day": -0.1 } },
-    "ph_depth": { "base": 0.35, "range": [0, 1], "terms": { "still": 0.2, "night": 0.25, "snow_fall": 0.2, "fog": 0.2, "wind": -0.25, "rain": -0.15, "city*day": -0.15 } },
+    "ph_pause": { "base": 0.28, "range": [0, 1], "terms": { "day": -0.08, "still": 0.15, "night": 0.15, "snow_fall": 0.15, "fog": 0.15, "rain": -0.12, "wind": -0.1, "city*day": -0.1 } },
+    "ph_depth": { "base": 0.35, "range": [0, 1], "terms": { "day": -0.1, "still": 0.2, "night": 0.25, "snow_fall": 0.2, "fog": 0.2, "wind": -0.25, "rain": -0.15, "city*day": -0.15 } },
     "ph_breath": { "base": 0.1, "range": [0, 0.6], "terms": { "night*still": 0.5, "still": 0.1, "wind": -0.1, "thunder": -0.1 } },
     "ph_long": { "base": 0, "range": [0, 1], "terms": { "night": 0.6, "snow_fall": 0.6, "fog": 0.6, "still": 0.6 } },
 

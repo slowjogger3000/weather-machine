@@ -20,8 +20,10 @@
   "bar_spread": 0.2,
 
   "long_pause_bars": [8, 16],
-  "long_pause_minutes_between": 120,
-  "long_pause_chance": 0.15,
+  "long_pause_minutes_between": 180,
+  "long_pause_chance": 0.1,
+  "long_pause_minutes_between_day": 360,
+  "long_pause_chance_day": 0.03,
   "reentry_attack_seconds": 20,
 
   "accelerando_min_group": 1,
