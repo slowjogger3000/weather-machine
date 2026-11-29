@@ -283,6 +283,7 @@
     $('night').setAttribute('aria-pressed', String(on));
     text($('night-label'), on ? 'Sleep on' : 'Sleep off');
     sleepMode();
+    var pl = wm(); if (pl && pl.setSleepSound) pl.setSleepSound(on);
     lastTouch = Date.now();
     var root = document.documentElement;
     if (on) {

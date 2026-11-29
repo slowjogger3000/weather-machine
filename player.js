@@ -58,6 +58,7 @@ function setLocal(id, value) {
 }
 setLocal('gg_offset_s', plan.DELAY_MS / 1000);
 function setSleep(on) { setLocal('gg_sleep', on ? 1 : 0); }
+function setSleepSound(on) { setLocal('mix_sleep', on ? 1 : 0); }   // quieter and darker over 2 min
 
 function master() {
   return volumeDb;
@@ -292,6 +293,7 @@ globalThis.weatherMachine = {
   playing: () => wanted,
   setVolume,                        // dB, -60 to 0
   setSleep,                         // true: sleep mode (the hourly gong very faint and far)
+  setSleepSound,                    // true: Sleep's sound (6 dB quieter, darker on top, over 2 min)
   volume: () => volumeDb,
   snapshot: () => latest,           // null until the first state is playing
   analyser: () => analyser,         // AnalyserNode, null until Start
