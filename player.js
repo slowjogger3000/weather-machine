@@ -1,9 +1,17 @@
 // The public player (Phase 7). Reads the Mac's states (state.json on GitHub), has the helper thread
 // work out where the piece is, and plays it in an AudioWorklet with the same engine as the Mac.
 // No API keys here, and no calls to MET: everything comes from the state file.
-const plan = await import(`./plan.js${new URL(import.meta.url).search}`);   // same build as this file
+//
+// The page talks to it through window.weatherMachine (start, pause, setVolume, snapshot, analyser)
+// and two window events: "weathermachine:update" (detail: the snapshot, 4 times a second) and
+// "weathermachine:status" (detail: { text, error, playing }). Elements with the ids below are filled
+// in when they exist, so a new design can keep or drop them. docs/design/HANDOVER.md has the details.
+const version = new URL(import.meta.url).search;   // same build as this file
+const plan = await import(`./plan.js${version}`);
+const { snapshot: describe, EventLog } = await import(`./snapshot.js${version}`);
 
 const $ = (id) => document.getElementById(id);
+const setText = (id, text) => { const e = $(id); if (e) e.textContent = text; };
 const settings = await (await fetch('config.json', { cache: 'no-store' })).json();
 const stateUrl = new URL(new URLSearchParams(location.search).get('state') ?? settings.stateUrl, location.href).href;
 const v = (file) => `${file}?v=${settings.build ?? ''}`;   // a new build never mixes with cached files
@@ -12,6 +20,8 @@ const wasmBytes = await (await fetch(v('wm.wasm'))).arrayBuffer();
 const configNames = (await (await fetch(v('config/index.json'))).json()).filter((file) => file !== 'live.json');
 const configs = await Promise.all(configNames.map(async (file) => ({ name: file.replace(/\.(json|csv)$/, ''), text: await (await fetch(v(`config/${file}`))).text() })));
 const masterIndex = spec.params.find((p) => p.id === 'mix_master').index;
+const familyNames = (spec.params.find((p) => p.id === 'ph_family')?.labels ?? '').split('|');
+const chordNames = (() => { try { return JSON.parse(configs.find((c) => c.name === 'chords').text).chords.map((c) => c.name); } catch { return []; } })();
 
 let context = null, node = null, helper = null;
 let wanted = false;          // the listener pressed Start (and not Pause)
@@ -22,14 +32,27 @@ let pending = null;          // a helper job under way: { key }
 let jobId = 0;
 let sentInputs = new Set();
 let lastPollOk = 0;
+let analyser = null;         // the sound, for visualizers (an AnalyserNode)
+let latest = null;           // the last snapshot
+const events = new EventLog();
+let volumeDb = Math.max(-40, Math.min(0, spec.params[masterIndex].default));
+let statusNow = { text: 'Loading…', error: false, playing: false };
 
 function status(text, isError = false) {
-  $('status').textContent = text;
-  $('status').classList.toggle('error', isError);
+  statusNow = { text, error: isError, playing: wanted };
+  setText('status', text);
+  $('status')?.classList.toggle('error', isError);
+  dispatchEvent(new CustomEvent('weathermachine:status', { detail: statusNow }));
 }
 
 function master() {
-  return Number($('volume').value);
+  return volumeDb;
+}
+
+function setVolume(db) {
+  volumeDb = Math.max(-60, Math.min(0, Number(db)));
+  if ($('volume') && Number($('volume').value) !== volumeDb) $('volume').value = String(volumeDb);
+  node?.port.postMessage({ type: 'master', value: volumeDb });
 }
 
 // ---------------------------------------------------------------- the state store
@@ -105,6 +128,24 @@ function sendInputs() {
 // ---------------------------------------------------------------- what is playing
 
 const INPUT_LINE = [['temperature', '°C', 0], ['wind', 'm/s', 0], ['cloud_low', '% low cloud', 0], ['precip', 'mm/h', 1]];
+// Where the music's data comes from now, for the page and the snapshot.
+function sourceInfo() {
+  const states = log?.states ?? [];
+  const newest = states[states.length - 1];
+  const health = newest?.health ?? {};
+  const age = newest ? Math.max(0, now() + plan.DELAY_MS - Number(newest.at)) : null;
+  return {
+    kind: !newest ? 'own' : age > plan.OLD_STATE_MS ? ((log.fallback ?? []).length ? 'forecast' : 'held') : 'mac',
+    macSource: newest?.source ?? null,
+    stateAgeMinutes: age === null ? null : Math.round(age / 60000),
+    liveInputs: Object.values(health).filter((h) => h === 'live').length,
+    inputCount: Object.keys(health).length,
+    origins: health,
+    forecastEntries: (log?.fallback ?? []).length,
+    text: $('live')?.textContent ?? '',
+  };
+}
+
 function showLive() {
   if (!log) return;
   const states = log.states ?? [];
@@ -128,25 +169,25 @@ function showLive() {
     }
   }
   if (lastPollOk && Date.now() - lastPollOk > 5 * plan.POLL_MS) text += ' The state file has not been read for a while.';
-  $('live').textContent = text;
+  liveText = text;
+  setText('live', text);
 }
 
 // For checking two players against each other from the console: weatherMachine().
-let lastReport = null;
-globalThis.weatherMachine = () => lastReport && ({
-  pieceTime: lastReport.pieceTime, chord: lastReport.chord?.name ?? null,
-  pattern: Array.from(lastReport.pattern.slice(0, 8)), rows: Array.from(lastReport.pattern.slice(8, 8 + 10 * lastReport.pattern[0])),
-});
+let liveText = '';
 
 function onEngine({ data }) {
   if (data.type === 'monitor') {
-    lastReport = data;
+    if (data.log) events.add(data.log, data.pieceTime);
+    const source = { ...sourceInfo(), text: liveText };
+    latest = line?.takenAt ? describe(data, spec, { delayMs: plan.DELAY_MS, source, events, familyNames, chordNames, params: line.base.state?.params }) : null;
+    if (latest) dispatchEvent(new CustomEvent('weathermachine:update', { detail: latest }));
     const c = data.chord;
-    $('chord').textContent = c ? c.name : (line ? '–' : '');
-    $('camelot').textContent = c && c.camelot !== '-' ? c.camelot : '';
-    $('key').textContent = c ? `${c.key} ${c.mode}` : '';
-    $('keyCamelot').textContent = c ? c.keyCamelot : '';
-    if (!c && line?.takenAt) $('chord').textContent = 'Pause';
+    setText('chord', c ? c.name : (line ? '–' : ''));
+    setText('camelot', c && c.camelot !== '-' ? c.camelot : '');
+    setText('key', c ? `${c.key} ${c.mode}` : '');
+    setText('keyCamelot', c ? c.keyCamelot : '');
+    if (latest?.bar.kind === 'pause') setText('chord', 'Pause');
   } else if (data.type === 'synced') {
     if (line) line.takenAt = data.pieceTime;
     if (wanted) status('Playing');
@@ -183,6 +224,10 @@ async function start() {
   node.port.onmessage = onEngine;
   node.port.postMessage({ type: 'master', value: master() });
   node.connect(context.destination);
+  analyser = context.createAnalyser();   // a tap for visualizers; it does not change the sound
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.85;
+  node.connect(analyser);
   context.onstatechange = () => { if (wanted && context.state !== 'running') status('Paused by the device. Tap Start to go on.'); };
   helper = { worker: new Worker(v('sync.js'), { type: 'module' }), ready: false };
   helper.worker.onmessage = onHelper;
@@ -192,7 +237,7 @@ async function start() {
 
 async function setPlaying(on) {
   wanted = on;
-  $('start').textContent = on ? 'Pause' : 'Start';
+  setText('start', on ? 'Pause' : 'Start');
   if (on) {
     if (!context) await start();
     await context.resume();
@@ -209,9 +254,26 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && wanted && context && context.state !== 'running') context.resume().catch(() => {});
 });
 
-$('start').addEventListener('click', () => setPlaying(!wanted).catch((error) => status(error.message ?? String(error), true)));
-$('volume').addEventListener('input', () => node?.port.postMessage({ type: 'master', value: master() }));
-$('volume').value = String(Math.max(-40, Math.min(0, spec.params[masterIndex].default)));
+function play(on) {
+  return setPlaying(on).catch((error) => status(error.message ?? String(error), true));
+}
+
+// The page's handle on the player (docs/design/HANDOVER.md).
+globalThis.weatherMachine = {
+  start: () => play(true),          // must come from a tap or click (browsers only start sound then)
+  pause: () => play(false),
+  toggle: () => play(!wanted),
+  playing: () => wanted,
+  setVolume,                        // dB, -60 to 0
+  volume: () => volumeDb,
+  snapshot: () => latest,           // null until the first state is playing
+  analyser: () => analyser,         // AnalyserNode, null until Start
+  status: () => statusNow,
+};
+
+$('start')?.addEventListener('click', () => weatherMachine.toggle());
+$('volume')?.addEventListener('input', () => setVolume($('volume').value));
+if ($('volume')) $('volume').value = String(volumeDb);
 setInterval(poll, plan.POLL_MS);
 setInterval(plan_, 5000);   // epochs and late states are noticed between polls too
 poll();
