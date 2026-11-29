@@ -83,3 +83,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+== Data: config/style_grieg.json is derived from the DCML Grieg Lyric Pieces corpus,
+   https://github.com/DCMLab/grieg_lyric_pieces (Hentschel, Neuwirth, Rohrmeier et al.), CC BY-NC-SA 4.0:
+   https://creativecommons.org/licenses/by-nc-sa/4.0/ . The file is shared under the same licence.

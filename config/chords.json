@@ -2,7 +2,8 @@
   "version": 1,
   "about": "Chord scores and chooser weights (docs/SPEC.md, Mood model). Scores are valence, tension, nostalgia, wonder, 0 to 1. Styles are classical, jazz, folk affinity, 0 to 1. Intervals are semitones above the chord root; a chord is used on every degree where all its notes are in the mode. Tune by ear.",
 
-  "weights": { "mood": 1.0, "voice_leading": 0.45, "style": 0.4, "recent": 0.35 },
+  "weights": { "mood": 1.0, "voice_leading": 0.45, "style": 0.4, "recent": 0.35, "transition": 0.4 },
+  "transition_note": "F5: weights.transition x the style tables' cost of this chord after the last one (config/style_grieg.json x hm_romantic, config/style_folk.json x hm_folk; Norway only). 0 turns the tables off.",
   "neutral": [0.5, 0.3, 0.3, 0.3],
   "pick_from": 3,
   "recent_minutes": 10,

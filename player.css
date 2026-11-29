@@ -30,6 +30,7 @@ html, body { margin: 0; height: 100%; background: var(--ground); }
 body { color: var(--ink); font: 12px/1.5 var(--mono); -webkit-text-size-adjust: 100%; overflow: hidden; }
 p, h1, h2, h3, h4 { margin: 0; }
 .soft { color: var(--soft); }
+.strip a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .faint { color: var(--faint); }
 .small { font-size: 11px; }
 

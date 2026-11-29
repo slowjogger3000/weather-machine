@@ -10,5 +10,7 @@ Mac. When the Mac is away, `.github/workflows/fallback.yml` adds MET Norway's fo
 minutes, and the sun and moon are worked out in each browser.
 
 Weather data: MET Norway (api.met.no), CC BY 4.0. Third-party code and its licences: `LICENSES.txt`.
+Harmony and melody statistics in `config/style_grieg.json` are derived from the DCML Grieg Lyric Pieces corpus
+(https://github.com/DCMLab/grieg_lyric_pieces), CC BY-NC-SA 4.0; that file is shared under the same licence.
 This repository is published from the Weather Machine project by `web/deploy.sh`; changes made here
 are overwritten.

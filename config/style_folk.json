@@ -1,0 +1,52 @@
+{
+ "about": "F5 style table: Vestland and Hardanger folk music. Written by hand (2026-11-30) from documented traits, not from a corpus: no free machine-readable folk scores were found (Lindeman and Grieg's folk settings are scans). Same format as style_grieg.json: 'chords' is how often each chord is played in a key of that mode, 'next' how often each chord follows another. Names: the root's distance from the key's tonic on the major scale (I bII II bIII III IV #IV V bVI VI bVII VII), upper case major, lower case minor, 'o' diminished. Folk harmony is plain and modal: long tonic stretches over drones, bVII and IV as often as V, the Dorian IV and the Lydian II (the raised 4th), little ii-V. 'melody': kveding and fiddle lines move mostly by step with repeated notes, thirds, and a fourth or fifth now and then. 'rhythms': cells on 8 steps of a bar; the first ones are the springar's uneven three beats (long, short, middle) and the halling's dotted two. 'ornaments': short shapes before a landing note, in scale steps from it (1 the scale note above): turns, grace notes, a trill and a slide, as on the Hardanger fiddle; 'ornament_chance' is the share of flourishes that become one at full folk weight. Tune by ear.",
+ "source": "Hand-written for the Weather Machine.",
+ "licence": "Same as the project.",
+ "major": {
+  "chords": { "I": 0.4, "V": 0.18, "IV": 0.16, "bVII": 0.1, "vi": 0.05, "ii": 0.04, "II": 0.03, "iii": 0.02, "v": 0.02 },
+  "next": {
+   "I": { "V": 0.3, "IV": 0.28, "bVII": 0.18, "vi": 0.08, "ii": 0.06, "II": 0.05, "v": 0.05 },
+   "V": { "I": 0.6, "IV": 0.15, "vi": 0.1, "bVII": 0.08, "ii": 0.07 },
+   "IV": { "I": 0.55, "V": 0.2, "bVII": 0.1, "ii": 0.08, "vi": 0.07 },
+   "bVII": { "I": 0.5, "IV": 0.3, "v": 0.12, "V": 0.08 },
+   "ii": { "V": 0.4, "I": 0.35, "IV": 0.25 },
+   "vi": { "IV": 0.35, "I": 0.3, "V": 0.2, "ii": 0.15 },
+   "II": { "I": 0.45, "V": 0.4, "IV": 0.15 },
+   "v": { "I": 0.4, "IV": 0.35, "bVII": 0.25 }
+  }
+ },
+ "minor": {
+  "chords": { "i": 0.4, "bVII": 0.15, "IV": 0.1, "iv": 0.08, "v": 0.08, "bIII": 0.07, "V": 0.05, "bVI": 0.04, "bII": 0.03 },
+  "next": {
+   "i": { "bVII": 0.3, "iv": 0.14, "IV": 0.14, "v": 0.12, "bIII": 0.12, "V": 0.08, "bVI": 0.06, "bII": 0.04 },
+   "bVII": { "i": 0.55, "bIII": 0.15, "IV": 0.12, "v": 0.1, "bVI": 0.08 },
+   "IV": { "i": 0.6, "bVII": 0.25, "v": 0.15 },
+   "iv": { "i": 0.55, "v": 0.15, "bVII": 0.15, "V": 0.15 },
+   "v": { "i": 0.45, "bVII": 0.25, "iv": 0.15, "bVI": 0.15 },
+   "bIII": { "bVII": 0.4, "i": 0.25, "iv": 0.2, "bVI": 0.15 },
+   "V": { "i": 0.8, "bVI": 0.2 },
+   "bVI": { "bVII": 0.45, "v": 0.2, "i": 0.2, "iv": 0.15 },
+   "bII": { "i": 0.7, "bVII": 0.3 }
+  }
+ },
+ "melody": {
+  "intervals": { "step": 0.5, "third": 0.2, "repeat": 0.14, "fourth": 0.1, "fifth": 0.04, "wider": 0.02 },
+  "turn_after_leap": 0.75,
+  "keep_after_step": 0.62,
+  "rhythms": [
+   ["x..x.x..", 0.16], ["x..x..x.", 0.12], ["xx.x.x..", 0.1], ["x.xx.xx.", 0.09], ["x.x.x.x.", 0.08], ["x..xx.x.", 0.08],
+   ["x.......", 0.08], ["x...x...", 0.08], ["x..x....", 0.07], ["xxx.x.x.", 0.06], ["x.x..x..", 0.05], ["x.xxx...", 0.03]
+  ],
+  "grace_per_note": 0.15
+ },
+ "ornament_chance": 0.6,
+ "ornaments": [
+  { "name": "turn from above", "steps": [1, 0, -1], "weight": 0.25 },
+  { "name": "turn from below", "steps": [-1, 0, 1], "weight": 0.15 },
+  { "name": "grace above", "steps": [1], "weight": 0.2 },
+  { "name": "double grace", "steps": [2, 1], "weight": 0.1 },
+  { "name": "trill", "steps": [0, 1, 0, 1], "weight": 0.12 },
+  { "name": "slide from a third below", "steps": [-2, -1], "weight": 0.1 },
+  { "name": "mordent", "steps": [0, -1], "weight": 0.08 }
+ ]
+}
