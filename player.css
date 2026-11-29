@@ -71,7 +71,8 @@ h1 { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: u
 .chord.resting { color: var(--soft); }
 
 .controls { padding-top: 4px; }
-.buttons { display: flex; justify-content: space-between; align-items: center; gap: 18px; }
+.buttons { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.buttons button { white-space: nowrap; }
 button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button.text {
   min-height: 44px; padding: 0; background: transparent; border: 0; color: var(--ink);
@@ -95,18 +96,11 @@ body.idle .top, body.idle .strip { opacity: 0; transition-duration: 4s; }
 body.idle .strip { pointer-events: none; }
 body.idle { cursor: none; }
 
-/* Night: only the sky, dimmed, no cursor. A tap shows the way out for a few seconds. */
+/* Sleep on: the picture goes dark (visual.js), and the text that a touch brings back is dimmer too.
+   --sleep runs 0..1 with the dim-down; page.js sets it on <body>. */
 .night-button { display: inline-flex; align-items: center; gap: 7px; }
 .night-button svg { flex: none; }
-body.night .top, body.night .strip, body.night .shade, body.night .panel { opacity: 0; pointer-events: none; transition: opacity 1.5s ease; }
-body.night .sky { opacity: 0.72; transition: opacity 2s ease; }
-body.night { cursor: none; }
-body.night.night-show { cursor: auto; }
-.night-bar {
-  position: fixed; right: max(var(--edge), env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
-  display: flex; align-items: center; gap: 16px; opacity: 0; pointer-events: none; transition: opacity 600ms ease;
-}
-body.night-show .night-bar { opacity: 1; pointer-events: auto; }
+.top, .strip { opacity: calc(1 - 0.45 * var(--sleep, 0)); }
 
 /* Data: a panel from the right. On a phone it covers the window, from 900 px it is a rail. */
 .panel {
@@ -118,7 +112,7 @@ body.night-show .night-bar { opacity: 1; pointer-events: auto; }
   transform: translateX(28px); opacity: 0; visibility: hidden;
   transition: transform 700ms ease, opacity 700ms ease, visibility 700ms;
 }
-.panel.open { transform: none; opacity: 1; visibility: visible; }
+.panel.open { transform: none; opacity: calc(1 - 0.45 * var(--sleep, 0)); visibility: visible; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(8px, env(safe-area-inset-top)) 20px 0; }
 .panel-head h2 { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
 .panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px max(32px, env(safe-area-inset-bottom)); color: var(--soft); }

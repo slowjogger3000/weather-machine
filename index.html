@@ -9,8 +9,9 @@
   <meta name="description" content="An endless ambient piece played by Bergen's weather, light and sky.">
   <link rel="stylesheet" href="player.css">
 </head>
-<!-- data-idle-seconds: how long without touch before the text fades away. -->
-<body data-idle-seconds="60">
+<!-- data-idle-seconds: how long without touch before the text fades away (20 s at most while Sleep is on).
+     data-sleep-dim-minutes: how long the picture takes to go dark once Sleep is on. -->
+<body data-idle-seconds="60" data-sleep-dim-minutes="2">
   <canvas id="wm-sky" class="sky" aria-hidden="true"></canvas>
   <div class="shade" aria-hidden="true"></div>
 
@@ -42,9 +43,10 @@
     <div class="group controls">
       <div class="buttons">
         <button id="wm-start" class="text" type="button" disabled>Start</button>
-        <!-- data-minutes: the sleep timer's steps. Each press moves to the next; after the last it is off again. -->
-        <!-- Night: the picture alone, full screen where the browser allows it, the screen kept awake. -->
-        <button id="wm-night" class="text night-button" type="button" aria-label="Sleep: the picture alone, full screen"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>Sleep</span></button>
+        <!-- Sleep on: the picture goes down to a thin ring and one soft light, the text leaves sooner,
+             and the timer sets itself to data-sleep-minutes. Full screen where the browser allows it. -->
+        <button id="wm-night" class="text night-button" type="button" aria-pressed="false" data-sleep-minutes="45"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span id="wm-night-label">Sleep off</span></button>
+        <!-- data-minutes: the timer's steps. Each press moves to the next; after the last it is off again. -->
         <button id="wm-sleep" class="text" type="button" data-minutes="10,20,30,45,60">Timer off</button>
         <button id="wm-panel-open" class="text" type="button" aria-label="Data" aria-expanded="false" aria-controls="wm-panel">Data</button>
       </div>
@@ -55,12 +57,6 @@
       </label>
     </div>
   </main>
-
-  <!-- Night mode: a tap brings this back for a few seconds. -->
-  <div id="wm-night-bar" class="night-bar" hidden>
-    <span id="wm-night-sleep" class="soft small"></span>
-    <button id="wm-night-exit" class="text night-button" type="button"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.25" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg><span>Leave sleep</span></button>
-  </div>
 
   <aside id="wm-panel" class="panel" aria-label="Data" inert>
     <div class="panel-head">

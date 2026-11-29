@@ -8,7 +8,10 @@
  * Made for listening in the dark:
  *   text never cuts: when what it says changes, it fades out, changes and fades back in
  *   idle             after body[data-idle-seconds] without touch the text fades away; any touch brings it back
- *   sleep timer      #wm-sleep steps through its data-minutes; the last minute fades the volume down, then it stops
+ *   timer            #wm-sleep steps through its data-minutes; the last minute fades the volume down, then it stops
+ *   sleep            #wm-night turns Sleep on and off. On: the picture goes down to a thin ring and one soft light
+ *                    over body[data-sleep-dim-minutes], the text leaves after 20 s and comes back dimmer, and the
+ *                    timer sets itself. The screen is left to lock by itself: no wake lock.
  */
 (function () {
   'use strict';
@@ -114,9 +117,9 @@
     var now = state.playing && v.ready;
     show($('intro'), !now);
     show($('now'), now);
-    text($('intro-line'), state.playing ? state.status : (state.status || 'Press Start to listen.'));
+    text($('intro-line'), note || (state.playing ? state.status : (state.status || 'Press Start to listen.')));
     show($('shaping-group'), v.ready);
-    swapText($('light'), v.lightLine, true);
+    swapText($('light'), note || v.lightLine, true);
     text($('moment'), v.momentLine);
     show($('moment'), !!v.momentLine);
     swapText($('chord'), v.chordName);
@@ -134,7 +137,7 @@
     text($('status'), live ? state.status + ' · ' + v.headline : state.error ? state.status : v.ready ? v.headline : '');
     $('status').classList.toggle('error', !!state.error);
     text($('start'), state.playing ? 'Stop' : 'Start');
-    if (!state.playing && idle) wake();                       // when the music stops, the text comes back
+    if (!state.playing && idle && !nightOver) wake();          // when the music stops, the text comes back (not after the timer, in Sleep)
     renderStrip(v);
     if (state.panel && v.ready) renderPanel(v);
   }
@@ -147,8 +150,11 @@
     var stripH = Math.max(0, $('strip').offsetHeight - 64), rail = state.panel && W >= 900 ? 420 : 0;
     var skyW = W - rail, skyH = H - stripH - top;
     var R = Math.max(48, Math.min(skyW / 2 - 56, skyH / 2 - 60, 250)), horizon = clamp((H - stripH + 10) / H, 0.4, 0.9);
-    visual.setOptions({ shape: 'wheel', font: getComputedStyle(document.body).fontFamily, horizon: horizon,
-      focusX: skyW / 2 / W, focusY: (top + skyH / 2) / H, wheel: R / Math.min(W, H * horizon) });
+    var look = { shape: 'wheel', font: getComputedStyle(document.body).fontFamily, horizon: horizon,
+      focusX: skyW / 2 / W, focusY: (top + skyH / 2) / H, wheel: R / Math.min(W, H * horizon), sleep: dimLevel() };
+    // Asleep with the text gone, the ring rests in the middle of the window.
+    if (sleeping && idle) { look.focusX = 0.5; look.focusY = 0.5; look.wheel = Math.max(48, Math.min(W / 2 - 56, H / 2 - 90, 250)) / Math.min(W, H * horizon); }
+    visual.setOptions(look);
   }
 
   function applyStatus(d) {
@@ -175,23 +181,26 @@
   var idleMs = Number(document.body.getAttribute('data-idle-seconds') || 60) * 1000, lastTouch = Date.now(), idle = false, wokeAt = 0;
   function wake(e) {
     lastTouch = Date.now();
+    if (e) nightOver = false;
     if (!idle) return;
     idle = false;
     document.body.classList.remove('idle');
     if (e && (e.type === 'pointerdown' || e.type === 'touchstart')) wokeAt = lastTouch;
+    if (sleeping) fit();
   }
   function rest() {
-    if (night) return;
-    if (idle || !state.playing || state.panel || idleMs <= 0 || Date.now() - lastTouch < idleMs) return;
+    var after = sleeping ? Math.min(idleMs, 20000) : idleMs;      // in Sleep the text leaves sooner
+    if (idle || !state.playing || state.panel || idleMs <= 0 || Date.now() - lastTouch < after) return;
     idle = true;
     document.body.classList.add('idle');
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    if (sleeping) fit();
   }
   ['pointerdown', 'pointermove', 'touchstart', 'keydown', 'wheel'].forEach(function (name) { window.addEventListener(name, wake, { passive: true, capture: true }); });
   document.addEventListener('focusin', wake);
   document.addEventListener('click', function (e) { if (Date.now() - wokeAt < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
 
-  // Sleep timer: the last minute fades the volume down, then the music stops and the volume is put back.
+  // Timer: the last minute fades the volume down, then the music stops and the volume is put back.
   var sleepSteps = ($('sleep').getAttribute('data-minutes') || '15,30,45,60,90').split(',').map(Number).filter(function (n) { return n > 0; });
   var sleepStep = -1, sleepEnd = 0, sleepFrom = null;
   function sliderDb() { return Number($('volume').value); }
@@ -200,11 +209,11 @@
     var left = Math.max(0, sleepEnd - Date.now());
     return 'Timer ' + (left < 60000 ? Math.ceil(left / 1000) + ' s' : Math.ceil(left / 60000) + ' min');
   }
-  // Sleep mode (night mode or the timer running): the hourly gong very faint and distant (Eirik).
-  function sleepMode() { var p = wm(); if (p && p.setSleep) p.setSleep(night || sleepStep >= 0); }
+  // Sleep on or the timer running: the hourly gong very faint and distant (Eirik).
+  function sleepMode() { var p = wm(); if (p && p.setSleep) p.setSleep(sleeping || sleepStep >= 0); }
   function sleepClear() {
     if (sleepFrom !== null && wm()) wm().setVolume(sliderDb());
-    sleepStep = -1; sleepFrom = null;
+    sleepStep = -1; sleepFrom = null; timerByMode = false;
     text($('sleep'), sleepLabel());
     sleepMode();
   }
@@ -212,79 +221,93 @@
     if (sleepStep < 0) return;
     var p = wm(), left = sleepEnd - Date.now(), ramp = Math.min(60000, sleepSteps[sleepStep] * 60000);
     if (left <= 0) {
-      if (p && state.playing) Promise.resolve(p.pause()).catch(function () {});
+      // In Sleep the night stays as it is: the picture stays dark and the text stays away until a touch.
+      // Set before pause(): the status event may arrive inside that call.
+      var wasPlaying = state.playing;
+      if (sleeping) { nightOver = true; dimHeld = 1; }
+      state.playing = false;
+      if (p && wasPlaying) Promise.resolve(p.pause()).catch(function () {});
       sleepClear();
-      unlockScreen();   // the music is over: the screen may sleep now
+      render();
       return;
     }
     if (p && state.playing && left < ramp) { sleepFrom = sliderDb(); p.setVolume(-60 + (sleepFrom + 60) * (left / ramp)); }
     text($('sleep'), sleepLabel());
-    if (night) text($('night-sleep'), sleepStep >= 0 ? sleepLabel() : '');
   }
+  function sleepSet(step) { sleepStep = step; sleepEnd = Date.now() + sleepSteps[step] * 60000; text($('sleep'), sleepLabel()); sleepMode(); }
   $('sleep').addEventListener('click', function () {
     var next = sleepStep + 1;
     sleepClear();
-    if (next < sleepSteps.length) { sleepStep = next; sleepEnd = Date.now() + sleepSteps[next] * 60000; }
-    text($('sleep'), sleepLabel());
-    sleepMode();
+    if (next < sleepSteps.length) sleepSet(next);
+    else timerDeclined = true;      // turned off by hand: Sleep does not set it again
   });
 
-  // Night: the picture alone, full screen where the browser allows it (not on iPhone), the screen kept awake
-  // while the music plays. A tap shows the way out for 4 s; Escape or leaving full screen ends it.
-  var night = false, wakeLock = null, nightTimer = 0, fullscreenByUs = false;
-  function lockScreen() {
-    if (!night || wakeLock || !navigator.wakeLock || document.hidden || !state.playing) return;
-    navigator.wakeLock.request('screen').then(function (l) {
-      wakeLock = l;
-      l.addEventListener('release', function () { wakeLock = null; });
-    }).catch(function () {});
+  // Sleep, on or off. On: the picture goes down to a thin ring and one soft light over data-sleep-dim-minutes
+  // (while the music plays; a stop holds it where it is), the text leaves after 20 s and comes back dimmer,
+  // the timer sets itself to data-sleep-minutes, full screen where the browser allows it (not on iPhone).
+  // No wake lock: the phone is left to lock its screen (Eirik, 2026-11-29).
+  var sleeping = false, dimMs = Math.max(1, Number(document.body.getAttribute('data-sleep-dim-minutes') || 2) * 60000);
+  var dimFrom = 0, dimHeld = 0, dimShown = -1, nightOver = false, timerByMode = false, timerDeclined = false;
+  var note = '', noteUntil = 0, fullscreenByUs = false;
+  var sleepMinutes = Number($('night').getAttribute('data-sleep-minutes') || 45);
+  function dimLevel() {
+    if (!sleeping) return 0;
+    if (!state.playing || !dimFrom) return dimHeld;
+    return clamp((Date.now() - dimFrom) / dimMs, 0, 1);
   }
-  function unlockScreen() { if (wakeLock) { wakeLock.release().catch(function () {}); wakeLock = null; } }
-  function flashNight() {
-    if (!night) return;
-    text($('night-sleep'), sleepStep >= 0 ? sleepLabel() : '');
-    document.body.classList.add('night-show');
-    clearTimeout(nightTimer);
-    nightTimer = setTimeout(function () { document.body.classList.remove('night-show'); }, 4000);
+  // The timer step Sleep sets: the first one of at least data-sleep-minutes, else the longest.
+  function sleepTimerStep() {
+    for (var i = 0; i < sleepSteps.length; ++i) if (sleepSteps[i] >= sleepMinutes) return i;
+    return sleepSteps.length - 1;
   }
-  function setNight(on) {
-    if (night === on) return;
-    night = on;
+  function dimTick() {
+    if (note && Date.now() > noteUntil) { note = ''; render(); }
+    if (sleeping && state.playing) {
+      if (!dimFrom) dimFrom = Date.now() - dimHeld * dimMs;      // go on from where a stop left it
+      dimHeld = dimLevel();
+      if (sleepStep < 0 && !timerDeclined && sleepSteps.length) { sleepSet(sleepTimerStep()); timerByMode = true; }
+    } else dimFrom = 0;
+    var d = Math.round(dimLevel() * 200) / 200;
+    if (d === dimShown) return;
+    dimShown = d;
+    document.body.style.setProperty('--sleep', String(d));
+    if (visual) visual.setOptions({ sleep: d });
+  }
+  function dimText() { var m = dimMs / 60000; return m >= 1 ? Math.round(m) + ' min' : Math.round(m * 60) + ' s'; }
+  function setSleep(on) {
+    if (sleeping === on) return;
+    sleeping = on;
+    if (timerByMode) sleepClear();
+    timerDeclined = false; nightOver = false; dimFrom = 0; dimHeld = 0;
+    document.body.classList.toggle('sleeping', on);
+    $('night').setAttribute('aria-pressed', String(on));
+    text($('night-label'), on ? 'Sleep on' : 'Sleep off');
     sleepMode();
-    if (on && state.panel) setPanel(false);
-    if (on) { idle = false; document.body.classList.remove('idle'); }
-    document.body.classList.toggle('night', on);
-    show($('night-bar'), on);
+    lastTouch = Date.now();
     var root = document.documentElement;
     if (on) {
       var p = wm();
-      if (p && !state.playing) Promise.resolve(p.toggle()).catch(function () {});   // night means: play
+      if (p && !state.playing) Promise.resolve(p.toggle()).catch(function () {});   // sleep means: play
       var go = root.requestFullscreen || root.webkitRequestFullscreen;
       if (go) { try { var r = go.call(root); fullscreenByUs = true; if (r && r.catch) r.catch(function () { fullscreenByUs = false; }); } catch (e) { fullscreenByUs = false; } }
-      lockScreen();
-      flashNight();
+      var stops = sleepStep >= 0 ? Math.ceil(Math.max(0, sleepEnd - Date.now()) / 60000) : sleepSteps.length ? sleepSteps[sleepTimerStep()] : 0;
+      note = 'Sleep on · dark in ' + dimText() + (stops ? ' · music stops in ' + stops + ' min' : '');
+      noteUntil = Date.now() + 9000;
     } else {
-      clearTimeout(nightTimer);
-      document.body.classList.remove('night-show');
-      unlockScreen();
+      note = '';
       var inFull = document.fullscreenElement || document.webkitFullscreenElement;
       var leave = document.exitFullscreen || document.webkitExitFullscreen;
       if (fullscreenByUs && inFull && leave) { try { var q = leave.call(document); if (q && q.catch) q.catch(function () {}); } catch (e) {} }
       fullscreenByUs = false;
-      wake();
-      $('night').focus({ preventScroll: true });
     }
+    dimTick();
+    fit();
+    render();
   }
-  function fullscreenChanged() {
-    if (night && fullscreenByUs && !(document.fullscreenElement || document.webkitFullscreenElement)) { fullscreenByUs = false; setNight(false); }
-  }
+  function fullscreenChanged() { if (!(document.fullscreenElement || document.webkitFullscreenElement)) fullscreenByUs = false; }
   document.addEventListener('fullscreenchange', fullscreenChanged);
   document.addEventListener('webkitfullscreenchange', fullscreenChanged);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) lockScreen(); });
-  document.addEventListener('pointerdown', function (e) { if (night && !e.target.closest('#wm-night-exit')) flashNight(); });
-  document.addEventListener('keydown', function (e) { if (night && e.key === 'Escape') setNight(false); else if (night) flashNight(); });
-  $('night').addEventListener('click', function () { setNight(true); });
-  $('night-exit').addEventListener('click', function () { setNight(false); });
+  $('night').addEventListener('click', function () { setSleep(!sleeping); });
 
   // player.js arrives through the loader, so wait for it.
   function join() {
@@ -310,7 +333,7 @@
   window.addEventListener('weathermachine:status', function (e) {
     join();
     applyStatus(e.detail);
-    if (state.playing) lockScreen(); else unlockScreen();
+    dimTick();
     render();
   });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { wake(); render(); } });
@@ -329,7 +352,7 @@
   $('panel-close').addEventListener('click', function () { setPanel(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.panel) setPanel(false); });
   window.addEventListener('resize', fit);
-  setInterval(function () { rest(); sleepTick(); }, 1000);
+  setInterval(function () { rest(); sleepTick(); dimTick(); }, 1000);
 
   if (window.WMVisual) { visual = window.WMVisual.create($('sky'), null, { shape: 'wheel' }); fit(); }
   render();

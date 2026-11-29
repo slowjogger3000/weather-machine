@@ -25,6 +25,8 @@
  *   kp                       aurora                                air_quality  haze and motes
  *   traffic                  small warm lights along the far shore
  *
+ * options.sleep (0..1) takes the whole picture down to a thin ring and one soft light, for Sleep mode.
+ *
  * And 28 of the 46 sound settings (WMVisual.draws.settings), through the chord figure, the arpeggio bead, the
  * melody line, the noise streaks and the glow times. The chord is one light per note, hue from the circle of
  * fifths. options.shape picks the form: wheel (the figure the notes make on the circle of fifths, with the
@@ -123,7 +125,8 @@
     // horizon: 0..1 down the window. shape: 'wheel' | 'orbs' | 'ribbons' | 'ripples' | 'pillars'.
     // focusX, focusY, wheel: centre and radius of the circle of fifths (focusY 0 = middle of the sky; wheel is a
     // share of the shorter of window width and sky height). font: for the wheel's note names.
-    var opts = { horizon: 0.6, shape: 'wheel', focusX: 0.5, focusY: 0, wheel: 0.33, font: 'ui-monospace, Menlo, monospace' };
+    // sleep: 0..1, how far the picture has gone down for the night (1 = almost black: a thin ring and one soft light).
+    var opts = { horizon: 0.6, shape: 'wheel', focusX: 0.5, focusY: 0, wheel: 0.33, sleep: 0, font: 'ui-monospace, Menlo, monospace' };
     var wantCut = false, frames = 0;
     function setOptions(o) {
       if (!o) return;
@@ -317,7 +320,8 @@
 
     function draw(dt) {
       var glide = 1 - Math.exp(-dt / 1.4);
-      if (!place) place = { h: opts.horizon, x: opts.focusX, y: opts.focusY, r: opts.wheel };
+      if (!place) place = { h: opts.horizon, x: opts.focusX, y: opts.focusY, r: opts.wheel, s: opts.sleep, a: -0.9 };
+      place.s += (opts.sleep - place.s) * glide;
       place.h += (opts.horizon - place.h) * glide; place.x += (opts.focusX - place.x) * glide;
       place.y += (opts.focusY - place.y) * glide; place.r += (opts.wheel - place.r) * glide;
       var hz = H * clamp(place.h, 0.3, 0.92) - P.tide * 7;
@@ -735,12 +739,33 @@
       var vg = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.45, W * 0.5, H * 0.45, Math.max(W, H) * 0.85);
       vg.addColorStop(0, rgba([2, 3, 8], 0)); vg.addColorStop(1, rgba([2, 3, 8], 0.12 + 0.3 * clamp(P.night, 0, 1)));
       ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+      // Sleep: the picture goes down to almost nothing. A thin ring stays, and one soft light on it
+      // that moves one place for each bar of the piece and dims in a rest.
+      var asleep = clamp(place.s, 0, 1);
+      if (asleep > 0.003) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = rgba([3, 4, 9], asleep * 0.97);
+        ctx.fillRect(0, 0, W, H);
+        var resting = bars.length && barPos >= 0 && bars[barPos] && bars[barPos].kind === 'pause';
+        var aim = bars.length && barPos >= 0 ? (barPos + 0.5) / bars.length * TAU - Math.PI / 2 : -0.9;
+        place.a += (((aim - place.a + Math.PI) % TAU + TAU) % TAU - Math.PI) * (1 - Math.exp(-dt / 6));
+        ctx.lineWidth = 1.2 * lineScale; ctx.strokeStyle = rgba(SOFT, 0.17 * asleep);
+        ctx.beginPath(); ctx.arc(wheelX, wheelY, wheelR, 0, TAU); ctx.stroke();
+        ctx.globalCompositeOperation = 'lighter';
+        var lx = wheelX + Math.cos(place.a) * wheelR, ly = wheelY + Math.sin(place.a) * wheelR, glowA = asleep * (resting ? 0.55 : 1);
+        glow(lx, ly, 64 * scale, [214, 200, 166], 0.15 * glowA);
+        glow(lx, ly, 10 * scale, [214, 200, 166], 0.5 * glowA);
+        ctx.globalCompositeOperation = 'source-over';
+      }
     }
 
     function frame(now) {
       raf = requestAnimationFrame(frame);
       if (document.hidden) return;
-      if (now - last < interval) return;
+      // Fully asleep, the picture is a ring and one slow light: 6 frames a second is enough, and kind to a phone battery.
+      var asleep = place && place.s > 0.98 && opts.sleep > 0.98 && fade <= 0;
+      if (now - last < (asleep ? 160 : interval)) return;
       if (last && now - last > 20000) wantCut = true;           // back from the background
       var dt = last ? Math.min(0.25, (now - last) / 1000) : 1 / 30;
       last = now;
