@@ -241,7 +241,7 @@
         var x = ev[j];
         if (num(x.time, 0) <= lastEvent) continue;
         lastEvent = num(x.time, 0);
-        if (x.type === 'star') pings.push({ x: 0.08 + 0.84 * hash(num(x.hr, 1)), y: clamp(num(x.elevation, 40000) / 90000, 0.05, 0.95), pc: num(x.note, 72) % 12, born: t });
+        if (x.type === 'star') pings.push({ x: 0.08 + 0.84 * hash(num(x.hr, 1)), y: clamp(num(x.elevation, 40) / 90, 0.05, 0.95), pc: num(x.note, 72) % 12, born: t });
       }
       if (pings.length > 12) pings.splice(0, pings.length - 12);
     }

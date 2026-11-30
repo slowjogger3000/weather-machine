@@ -10,6 +10,15 @@
   "sequence_instability_day": [0.0, 0.0, 0.2],
   "sus_chance": 0.3,
   "sus_resolve_at": 0.55,
+  "mid_bar_note": "Eirik, 2026-11-30: chord changes partway into a bar. A suspension (the third raised to the 4th or lowered to the 2nd, resolving at sus_resolve_at) comes on the last chord of a sequence at sus_chance, more often with tension (x 1 + sus_tension at full tension, x 1 - sus_tension at none), and at sus_ending_chance on endings: the last chord before a rest, the last round of a keeper, an arrival in a new key. A passing chord (some voices move first and make a chord of the table, the rest follow at passing_at) opens a bar at passing_chance + passing_drama x drama + passing_tension x tension, times passing_deep_night in deep night. A note that moves partway into a bar slides at mid_bar_slide.",
+  "sus_tension": 0.5,
+  "sus_ending_chance": 0.6,
+  "passing_chance": 0.05,
+  "passing_drama": 0.35,
+  "passing_tension": 0.1,
+  "passing_deep_night": 0.3,
+  "passing_at": 0.45,
+  "mid_bar_slide": 1.0,
   "sequence_renew_loops": 1,
 
   "repeats": [4, 8],
@@ -46,5 +55,13 @@
   "loop_minutes_between": 30,
   "loop_chords": [2, 3],
   "loop_repeats": [4, 8],
-  "loop_pause_bars": [1, 2]
+  "loop_pause_bars": [1, 2],
+
+  "keeper_note": "Eirik, 2026-11-30: when a nice chord combo is found, repeat it almost identically 3 to 6 times with a bar's rest between. A pass counts as nice when its chords' average chooser cost without recent use (mood fit, voice leading, style, the Grieg and folk chord-after-chord tables) is in the best keeper_best share of the last 30 passes, once keeper_min_history are known, with at least 2 chords on 2 roots, no key change and no wonder move in it. It then plays keeper_rounds more times, each round ending in keeper_rest_bars of rest, with one small change a round (a suspension or an inner voice moved to another chord tone). Afterwards keeper_renew_share of its chords are chosen anew. At most one keeper per keeper_minutes_between.",
+  "keeper_best": 0.2,
+  "keeper_min_history": 8,
+  "keeper_minutes_between": 3,
+  "keeper_rounds": [3, 6],
+  "keeper_rest_bars": 1,
+  "keeper_renew_share": 0.5
 }
