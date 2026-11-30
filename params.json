@@ -274,7 +274,12 @@
     { "index": 267, "id": "vo_slide_time", "name": "Slide time", "group": "Tone", "kind": "continuous", "min": 0.1, "max": 6, "default": 1.2, "unit": "s", "labels": "" },
     { "index": 268, "id": "vo_colour", "name": "Overtone wander", "group": "Tone", "kind": "continuous", "min": 0, "max": 1, "default": 0.3, "unit": "", "labels": "" },
     { "index": 269, "id": "sk_drone_follow", "name": "Drone follows the chords every", "group": "Sky", "kind": "continuous", "min": 0, "max": 30, "default": 0, "unit": "min", "labels": "" },
-    { "index": 270, "id": "mix_lead_night", "name": "Arp and melody wet at night", "group": "Mix", "kind": "continuous", "min": 0, "max": 1, "default": 0.5, "unit": "", "labels": "" }
+    { "index": 270, "id": "mix_lead_night", "name": "Arp and melody wet at night", "group": "Mix", "kind": "continuous", "min": 0, "max": 1, "default": 0.5, "unit": "", "labels": "" },
+    { "index": 271, "id": "mix_layer_chord", "name": "Chord layer", "group": "Mix", "kind": "continuous", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 272, "id": "mix_layer_arp", "name": "Arp layer", "group": "Mix", "kind": "continuous", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 273, "id": "mix_layer_melody", "name": "Melody layer", "group": "Mix", "kind": "continuous", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 274, "id": "mix_layer_drone", "name": "Drone layer", "group": "Mix", "kind": "continuous", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" },
+    { "index": 275, "id": "mix_layer_texture", "name": "Texture layer", "group": "Mix", "kind": "continuous", "min": 0, "max": 1, "default": 1, "unit": "", "labels": "" }
   ],
   "inputs": [
     { "index": 0, "id": "temperature", "name": "Temperature", "unit": "C", "min": -40, "max": 50, "default": 7 },
