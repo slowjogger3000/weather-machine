@@ -733,7 +733,8 @@
           if (fig.pts.length !== FIG_N) { fig.pts = outline.map(function (q) { return { x: q.x, y: q.y, vx: 0, vy: 0 }; }); fig.shift = 0; }
           else if (cpcs !== fig.pcs) fig.shift = bestShift(fig.pts, outline);
           fig.pcs = cpcs;
-          var omega = clamp(6 / attackTau, 2, 5)   // lag about 2 / omega: corners stay on their lights, steps = Math.max(1, Math.ceil(dt / 0.02)), hs = dt / steps;
+          // Lag about 2 / omega: corners stay on their lights.
+          var omega = clamp(6 / attackTau, 2, 5), steps = Math.max(1, Math.ceil(dt / 0.02)), hs = dt / steps;
           for (var st = 0; st < steps; ++st) for (var fk = 0; fk < FIG_N; ++fk) {
             var fq = fig.pts[fk], fg = outline[(fk + fig.shift) % FIG_N];
             fq.vx += (omega * omega * (fg.x - fq.x) - 2 * omega * fq.vx) * hs;
