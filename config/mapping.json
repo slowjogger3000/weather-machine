@@ -432,7 +432,7 @@
     "ph_breath": { "base": 0.1, "range": [0, 0.6], "terms": { "night*still": 0.5, "still": 0.1, "wind": -0.1, "thunder": -0.1 } },
     "ph_long": { "base": 1, "range": [0, 1], "terms": {} },
 
-    "ar_presence": { "base": 0.85, "range": [0, 1], "terms": { "day": 0.15, "wind": 0.15, "rain_now": 0.15, "night": -0.05 } },
+    "ar_presence": { "base": 0.4, "range": [0, 1], "terms": { "day": 0.15, "wind": 0.2, "gust_now": 0.1, "rain_now": 0.2, "still": -0.1, "night": -0.15, "deep_night": -0.15 } },
     "ar_speed": { "base": 0.45, "range": [0, 1], "terms": { "wind": 0.15, "gust_now": 0.1, "twilight": -0.1, "night": -0.25, "deep_night": -0.1 } },
     "ml_presence": { "base": 0.8, "range": [0, 1], "terms": { "twilight": 0.2, "clear*day": 0.1, "night": 0, "wind": -0.1 } },
     "ml_density": { "base": 0.4, "range": [0, 1], "terms": { "day": 0.1, "night": -0.1, "deep_night": -0.05 } },

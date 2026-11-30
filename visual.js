@@ -84,6 +84,33 @@
   // Circle of fifths, the same order as the Camelot wheel: neighbouring keys get neighbouring colours.
   function fifths(pc) { return ((((pc % 12) + 12) % 12) * 7) % 12; }
   function hueOfPc(pc) { return fifths(pc) * 30; }
+  // The wheel's chord figure: FIG_N points spaced evenly along the closed outline through the corners,
+  // starting at the first (one corner gives n copies of it; two give the segment there and back).
+  var FIG_N = 96;
+  function resampleOutline(c, n) {
+    var out = [], m = c.length, len = [], total = 0, k;
+    if (m < 2) { for (k = 0; k < n; ++k) out.push({ x: c[0].x, y: c[0].y }); return out; }
+    for (k = 0; k < m; ++k) { var d = Math.hypot(c[(k + 1) % m].x - c[k].x, c[(k + 1) % m].y - c[k].y); len.push(d); total += d; }
+    if (total < 1e-6) { for (k = 0; k < n; ++k) out.push({ x: c[0].x, y: c[0].y }); return out; }
+    var e = 0, e0 = 0;
+    for (k = 0; k < n; ++k) {
+      var s = total * k / n;
+      while (e < m - 1 && s > e0 + len[e]) { e0 += len[e]; e += 1; }
+      var a = c[e], b = c[(e + 1) % m], f = len[e] > 1e-9 ? clamp((s - e0) / len[e], 0, 1) : 0;
+      out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f });
+    }
+    return out;
+  }
+  // The turn of `to` (in samples) closest to `from`, so a morph slides the outline the short way.
+  function bestShift(from, to) {
+    var n = Math.min(from.length, to.length), best = 0, bestCost = Infinity;
+    for (var s = 0; s < n; ++s) {
+      var cost = 0;
+      for (var k = 0; k < n && cost < bestCost; ++k) { var dx = from[k].x - to[(k + s) % n].x, dy = from[k].y - to[(k + s) % n].y; cost += dx * dx + dy * dy; }
+      if (cost < bestCost) { bestCost = cost; best = s; }
+    }
+    return best;
+  }
   function noteRgb(pc, sat, light) {
     var h = hueOfPc(pc);
     return hsl(h, sat, light - 0.09 * Math.max(0, Math.cos((h - 110) * Math.PI / 180)));   // yellows and greens read brighter
@@ -292,6 +319,7 @@
 
     var t = 0, last = 0, raf = 0, fade = 0;
     var mel = { trail: [], y: 0.4, target: 0.4, step: -1, alpha: 0 };
+    var fig = { pts: [], pcs: '', shift: 0 };   // the wheel's chord figure on its spring
     var energy = 0, chordLevel = 0, place = null;
 
     function glow(x, y, r, col, a, ring) {
@@ -684,13 +712,50 @@
         }
       }
 
-      // Arpeggio: the thread through the notes.
-      if (pts.length > 1) {
+      // The wheel's figure. Each corner rides with its note's light: out from the centre as the note sounds,
+      // back to the centre as it fades. Corners still come and go (a light is born and dropped at the centre),
+      // so the outline through them, resampled along its length, is only the target, and every sample follows
+      // it on a critically damped spring: one shape morphs into the next with no jump.
+      if (shape === 'wheel') {
+        var corners = [], strongest = {};   // per pitch class, the voice with the most light (octave moves)
+        for (var ci = 0; ci < active.length; ++ci) {
+          var cv = active[ci], cpc = cv.midi % 12;
+          if (!strongest[cpc] || strongest[cpc].level < cv.level) strongest[cpc] = cv;
+        }
+        Object.keys(strongest).forEach(function (key) {
+          var sv = strongest[key], spc = sv.midi % 12, cang = fifths(spc) / 12 * TAU - Math.PI / 2, cr = wheelR * ease(sv.level);
+          var cwx = Math.sin(t * 0.11 + sv.midi) * wander, cwy = Math.cos(t * 0.09 + sv.midi * 1.7) * wander;
+          corners.push({ pc: spc, x: wheelX + Math.cos(cang) * cr + cwx * 1.5, y: wheelY + Math.sin(cang) * cr + cwy * 1.5 });
+        });
+        corners.sort(function (c1, c2) { return fifths(c1.pc) - fifths(c2.pc); });
+        if (corners.length) {
+          var outline = resampleOutline(corners, FIG_N), cpcs = corners.map(function (c) { return c.pc; }).join(',');
+          if (fig.pts.length !== FIG_N) { fig.pts = outline.map(function (q) { return { x: q.x, y: q.y, vx: 0, vy: 0 }; }); fig.shift = 0; }
+          else if (cpcs !== fig.pcs) fig.shift = bestShift(fig.pts, outline);
+          fig.pcs = cpcs;
+          var omega = clamp(6 / attackTau, 2, 5)   // lag about 2 / omega: corners stay on their lights, steps = Math.max(1, Math.ceil(dt / 0.02)), hs = dt / steps;
+          for (var st = 0; st < steps; ++st) for (var fk = 0; fk < FIG_N; ++fk) {
+            var fq = fig.pts[fk], fg = outline[(fk + fig.shift) % FIG_N];
+            fq.vx += (omega * omega * (fg.x - fq.x) - 2 * omega * fq.vx) * hs;
+            fq.vy += (omega * omega * (fg.y - fq.y) - 2 * omega * fq.vy) * hs;
+            fq.x += fq.vx * hs; fq.y += fq.vy * hs;
+          }
+        }
+        if (fig.pts.length === FIG_N) {
+          ctx.beginPath(); ctx.moveTo(fig.pts[0].x, fig.pts[0].y);
+          for (var fl = 1; fl < FIG_N; ++fl) ctx.lineTo(fig.pts[fl].x, fig.pts[fl].y);
+          ctx.closePath();
+          ctx.fillStyle = rgba(mix(keyCol, noteRgb(keyPc, sat, 0.6), 0.7), 0.1 * chordLevel); ctx.fill();
+          ctx.lineWidth = 1.3 * lineScale; ctx.lineJoin = 'round'; ctx.strokeStyle = rgba(SOFT, 0.34 * chordLevel); ctx.stroke();
+        }
+      }
+
+      // Arpeggio: the thread through the notes (the other shapes).
+      if (shape !== 'wheel' && pts.length > 1) {
         ctx.lineWidth = shape === 'wheel' ? 1.3 * lineScale : 1;
         ctx.strokeStyle = rgba(SOFT, (shape === 'wheel' ? 0.34 : 0.07 + 0.26 * P.arp) * chordLevel);
         ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
         for (var li = 1; li < pts.length; ++li) ctx.lineTo(pts[li].x, pts[li].y);
-        if (shape === 'wheel' && pts.length > 2) { ctx.closePath(); ctx.fillStyle = rgba(mix(keyCol, noteRgb(keyPc, sat, 0.6), 0.7), 0.1 * chordLevel); ctx.fill(); }
         ctx.stroke();
         // (The bead that ran between the notes is gone: Eirik, 2026-11-29.)
       }

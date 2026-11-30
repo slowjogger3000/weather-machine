@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather Machine: privacy</title>
+<!-- The apps' privacy policy (docs/PRIVACY.md, F6 A4). App Store Connect links here. -->
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #14161a; color: #d9cfbd; font: 15px/1.6 "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 24px 64px; }
+  h1 { font-size: 20px; font-weight: 500; margin: 0 0 24px; }
+  p, li { opacity: 0.9; }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 12px; }
+  a { color: inherit; }
+  .small { font-size: 13px; opacity: 0.6; }
+</style>
+</head>
+<body>
+<main>
+<h1>Weather Machine: privacy</h1>
+<p><strong>Weather Machine collects no personal data.</strong> This covers the iPhone, iPad and Apple TV apps and this web player.</p>
+<ul>
+  <li><strong>Your position</strong> (apps only; the web player always plays Bergen) is read once, on your device, to find the nearest town of 50 000 people or more (or a square of about 25 km). Only that town is used. Your position is never sent anywhere.</li>
+  <li><strong>The weather</strong> for your town comes from MET Norway (api.met.no). When your device is the one that fetches it, MET Norway sees its internet address and the town's coordinates, as any web server does.</li>
+  <li><strong>Shared records:</strong> the hourly weather and the music's checkpoints for your town are kept in a public Apple iCloud database, so everyone in the town hears the same piece. They hold the town, the hour and the weather values, nothing about you.</li>
+  <li><strong>Space weather</strong> (the Kp index) comes from NOAA's Space Weather Prediction Center, with the same note about internet addresses.</li>
+  <li><strong>On your device only:</strong> your alarm, your alarm sound and the last town found, in the app's own settings.</li>
+  <li>No accounts, no analytics, no ads, no tracking.</li>
+</ul>
+<p>Questions: open an issue at <a href="https://github.com/slowjogger3000/weather-machine/issues">github.com/slowjogger3000/weather-machine</a>.</p>
+<p class="small">Weather based on data from MET Norway, CC BY 4.0. Updated 30 November 2026.</p>
+</main>
+</body>
+</html>

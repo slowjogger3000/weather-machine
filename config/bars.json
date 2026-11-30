@@ -1,7 +1,7 @@
 {
   "version": 1,
   "bar_seconds": {
-    "day": [2, 5],
+    "day": [3, 7],
     "twilight": [3, 7.5],
     "night": [5, 11.25],
     "deep_night": [7.5, 15]
