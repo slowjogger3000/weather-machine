@@ -87,3 +87,5 @@ SOFTWARE.
 == Data: config/style_grieg.json is derived from the DCML Grieg Lyric Pieces corpus,
    https://github.com/DCMLab/grieg_lyric_pieces (Hentschel, Neuwirth, Rohrmeier et al.), CC BY-NC-SA 4.0:
    https://creativecommons.org/licenses/by-nc-sa/4.0/ . The file is shared under the same licence.
+
+== Fonts: Newsreader and Schibsted Grotesk (fonts/), SIL Open Font License 1.1; full texts in fonts/OFL-*.txt

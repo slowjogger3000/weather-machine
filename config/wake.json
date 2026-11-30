@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "The wake sequence (docs/IOS_PLAN.md). While wk_on is on, wk_level (0 to 2) moves these parameters on top of the weather or the panel. Stages: Dawn 0 to 0.3 (alarm - 30 min), Rising 0.3 to 0.7 (alarm - 15 min), Morning 0.7 to 1 (alarm to alarm + 5 min), Insist 1 to 2 (steps after that). Each setting: id (an engine parameter), add (an amount in the parameter's unit) or toward (a value to move to), and a curve [[level, weight 0..1], ...] (straight lines, flat outside). A parameter listed twice moves twice, in file order. The result stays inside the parameter's range. The call: a short motif of chord tones on the flourish voices, from from_level on, every every_seconds (by level), at the start of the next chord bar; notes are [tone, steps, velocity], tone counts the chord's notes upward from the first at or above low (MIDI).",
+  "about": "The wake sequence (docs/IOS_PLAN.md). While wk_on is on, wk_level (0 to 2) moves these parameters on top of the weather or the panel. Arp and melody come in with their layers on the iPhone (20 min before the alarm, level 0.43). Stages: Dawn 0 to 0.3 (alarm - 30 min), Rising 0.3 to 0.7 (alarm - 15 min), Morning 0.7 to 1 (alarm to alarm + 5 min), Insist 1 to 2 (steps after that). Each setting: id (an engine parameter), add (an amount in the parameter's unit) or toward (a value to move to), and a curve [[level, weight 0..1], ...] (straight lines, flat outside). A parameter listed twice moves twice, in file order. The result stays inside the parameter's range. The call: a short motif of chord tones on the flourish voices, from from_level on, every every_seconds (by level), at the start of the next chord bar; notes are [tone, steps, velocity], tone counts the chord's notes upward from the first at or above low (MIDI).",
   "settings": [
     { "id": "mix_master",     "toward": -6,   "curve": [[0, 0], [0.3, 0.35], [0.7, 0.75], [1, 1]] },
     { "id": "mix_master",     "toward": 0,    "curve": [[1, 0], [2, 1]] },
@@ -28,10 +28,10 @@
     { "id": "vo_cutoff",      "add": 0.5,     "curve": [[1, 0], [2, 1]] },
     { "id": "vo_attack",      "toward": 3,    "curve": [[0.3, 0], [1, 1]] },
     { "id": "mix_high_tilt",  "toward": 2,    "curve": [[0.3, 0], [1, 1]] },
-    { "id": "ar_presence",    "toward": 1,    "curve": [[0.3, 0], [0.6, 1]] },
+    { "id": "ar_presence",    "toward": 1,    "curve": [[0.42, 0], [0.5, 1]] },
     { "id": "ar_speed",       "add": 0.3,     "curve": [[0.5, 0], [2, 1]] },
 
-    { "id": "ml_presence",    "toward": 1,    "curve": [[0.6, 0], [0.8, 1]] },
+    { "id": "ml_presence",    "toward": 1,    "curve": [[0.42, 0], [0.5, 1]] },
     { "id": "ml_density",     "add": 0.3,     "curve": [[0.7, 0], [2, 1]] },
     { "id": "ml_level",       "add": 3,       "curve": [[0.7, 0], [2, 1]] },
     { "id": "ml_flourish",    "toward": 0.6,  "curve": [[0.7, 0], [1, 1]] },
